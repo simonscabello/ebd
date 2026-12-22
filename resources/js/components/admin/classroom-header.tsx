@@ -149,7 +149,7 @@ export function ClassroomShell({
                 <div className="flex min-w-0 flex-1 items-center gap-4">
                     <div
                         aria-hidden="true"
-                        className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 font-serif text-xl font-semibold text-primary"
+                        className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent font-serif text-xl font-semibold text-accent-foreground"
                     >
                         {classroom.name.charAt(0).toUpperCase()}
                     </div>
@@ -160,7 +160,7 @@ export function ClassroomShell({
                         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                             {teachers && <span>{teachers}</span>}
                             {header.current_series && (
-                                <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                                <span className="inline-flex items-center rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
                                     Série atual: {header.current_series.title}
                                 </span>
                             )}

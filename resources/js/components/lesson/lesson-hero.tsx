@@ -52,7 +52,7 @@ export function LessonHero({
     return (
         <section
             aria-label="Lição atual"
-            className="relative overflow-hidden rounded-3xl border border-primary/25 bg-accent p-5 sm:p-7"
+            className="relative overflow-hidden rounded-3xl bg-accent p-5 sm:p-7"
         >
             {cover && (
                 <img

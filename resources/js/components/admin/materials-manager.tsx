@@ -81,12 +81,12 @@ export function MaterialsManager({ lessonId, materials, types }: Props) {
                                     <div className="min-w-0 flex-1 py-0.5">
                                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                             {material.is_primary && (
-                                                <Star className="size-3.5 fill-current text-amber-500" />
+                                                <Star className="size-3.5 fill-current text-warning" />
                                             )}
                                             {material.type_label}
                                             {material.audience ===
                                                 'teacher' && (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 font-medium text-warning-foreground">
                                                     <Lock className="size-3" />{' '}
                                                     Só professor
                                                 </span>

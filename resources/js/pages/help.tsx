@@ -94,7 +94,7 @@ export default function Help() {
                             className={cn(
                                 'min-h-10 rounded-lg py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                 tab === value
-                                    ? 'bg-background shadow-xs'
+                                    ? 'bg-background'
                                     : 'text-muted-foreground hover:text-foreground',
                             )}
                         >

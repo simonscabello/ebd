@@ -319,7 +319,7 @@ export default function LessonShow({
                                 </Badge>
                             )}
                             {lesson.status === 'draft' && (
-                                <Badge className="rounded-full bg-amber-500 text-white">
+                                <Badge className="rounded-full bg-warning-soft text-warning-foreground">
                                     Rascunho
                                 </Badge>
                             )}

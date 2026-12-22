@@ -19,16 +19,16 @@ export function RevistaHeader({
     const text = size === 'large' ? 'text-xl md:text-2xl' : 'text-lg';
 
     return (
-        <div className="grid gap-3">
+        <div className="divide-y rounded-2xl border bg-card px-5">
             {lesson.key_verse && (
-                <div className="flex gap-3 rounded-2xl border bg-card p-4">
+                <div className="flex gap-3 py-5">
                     <KeyRound className="mt-1 size-5 shrink-0 text-primary" />
                     <div>
                         <p className="text-sm font-medium text-muted-foreground">
                             Versículo-chave
                         </p>
                         <p
-                            className={`font-serif leading-relaxed text-pretty italic ${text}`}
+                            className={`mt-1 font-serif leading-relaxed text-pretty italic ${text}`}
                         >
                             <KeyVerseText
                                 reference={lesson.key_verse}
@@ -40,13 +40,13 @@ export function RevistaHeader({
                 </div>
             )}
             {lesson.goal && (
-                <div className="flex gap-3 rounded-2xl border bg-card p-4">
+                <div className="flex gap-3 py-5">
                     <Target className="mt-1 size-5 shrink-0 text-primary" />
                     <div>
                         <p className="text-sm font-medium text-muted-foreground">
                             Alvo da lição
                         </p>
-                        <p className="leading-relaxed text-pretty">
+                        <p className="mt-1 leading-relaxed text-pretty">
                             {lesson.goal}
                         </p>
                     </div>

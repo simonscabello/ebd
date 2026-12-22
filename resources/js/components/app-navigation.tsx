@@ -129,7 +129,8 @@ export function TopNavLinks({
                         aria-current={isActive(item) ? 'page' : undefined}
                         className={cn(
                             'rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                            isActive(item) && 'bg-muted text-foreground',
+                            isActive(item) &&
+                                'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
                         )}
                     >
                         {item.title}
@@ -277,14 +278,21 @@ export function BottomNavBar({
                                 aria-current={active ? 'page' : undefined}
                                 aria-label={item.short ? item.title : undefined}
                                 className={cn(
-                                    'flex w-full min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-[11px] leading-none font-medium text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                    'flex w-full min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1 text-[11px] leading-none font-medium text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                     active && 'text-primary',
                                 )}
                             >
-                                <item.icon
-                                    className="size-[22px] shrink-0"
-                                    strokeWidth={active ? 2.4 : 1.9}
-                                />
+                                <span
+                                    className={cn(
+                                        'flex h-7 w-14 max-w-full shrink-0 items-center justify-center rounded-full transition-colors',
+                                        active && 'bg-accent',
+                                    )}
+                                >
+                                    <item.icon
+                                        className="size-[22px] shrink-0"
+                                        strokeWidth={active ? 2.2 : 1.9}
+                                    />
+                                </span>
                                 <span className="max-w-full truncate">
                                     {item.short ?? item.title}
                                 </span>

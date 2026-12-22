@@ -21,7 +21,7 @@ export function BiblePreview({
 
     if (result.status === 'missing') {
         return (
-            <p className="flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-400">
+            <p className="flex items-start gap-1.5 text-sm text-warning-foreground">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" />
                 <span>
                     Referência não reconhecida: o texto não vai aparecer para a

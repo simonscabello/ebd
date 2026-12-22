@@ -13,7 +13,7 @@ export function BiblePassage({
     size?: 'default' | 'large';
 }) {
     return (
-        <div className="rounded-2xl border border-primary/15 bg-accent/50 p-5">
+        <div className="rounded-2xl bg-accent/60 p-5">
             <p className="flex items-center gap-2 text-sm font-medium text-accent-foreground">
                 <BookOpen className="size-4" /> Texto base
             </p>

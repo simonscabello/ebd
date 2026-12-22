@@ -109,11 +109,13 @@ export function PageHeader({
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="font-serif text-3xl font-semibold tracking-tight text-balance">
+                <h1 className="font-serif text-3xl font-semibold tracking-tight text-balance md:text-4xl">
                     {title}
                 </h1>
                 {description && (
-                    <p className="text-muted-foreground">{description}</p>
+                    <p className="max-w-prose text-pretty text-muted-foreground">
+                        {description}
+                    </p>
                 )}
             </div>
             {actions && (
@@ -141,7 +143,7 @@ export function Section({
     return (
         <section id={id} className={cn('scroll-mt-32', className)}>
             <div className="mb-4">
-                <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                <h2 className="flex items-center gap-2 font-serif text-xl font-semibold tracking-tight">
                     {icon && (
                         <span className="text-primary [&_svg]:size-5">
                             {icon}
@@ -170,15 +172,17 @@ export function EmptyState({
     children?: ReactNode;
 }) {
     return (
-        <div className="rounded-2xl border border-dashed bg-card/60 px-6 py-10 text-center">
+        <div className="rounded-2xl bg-muted/60 px-6 py-12 text-center">
             {icon && (
-                <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground [&_svg]:size-6">
+                <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground [&_svg]:size-6">
                     {icon}
                 </div>
             )}
-            <p className="font-medium">{title}</p>
+            <p className="font-serif text-lg font-semibold text-balance">
+                {title}
+            </p>
             {children && (
-                <div className="mt-2 text-sm text-muted-foreground">
+                <div className="mx-auto mt-1.5 max-w-sm text-sm text-pretty text-muted-foreground">
                     {children}
                 </div>
             )}
