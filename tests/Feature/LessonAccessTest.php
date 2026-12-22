@@ -100,14 +100,14 @@ class LessonAccessTest extends TestCase
     {
         $lesson = Lesson::factory()->published()->for($this->classroom)->create([
             'slug' => 'publica',
-            'content' => "## Introdução\n\nTexto\n\n## Aplicação\n\nMais",
+            'content' => "## Introdução\n\nTexto\n\n## \"Aplicação\" & vida\n\nMais",
         ]);
         LessonBlock::factory()->for($lesson)->teacherOnly()->create();
 
         $this->get('/licoes/publica')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('lesson.topics', ['Introdução', 'Aplicação'])
+                ->where('lesson.topics', ['Introdução', '"Aplicação" & vida'])
                 ->missing('lesson.teacher_blocks'));
     }
 
