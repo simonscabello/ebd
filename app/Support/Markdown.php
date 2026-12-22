@@ -40,7 +40,7 @@ class Markdown
         preg_match_all('/^##\s+(.+?)\s*#*\s*$/m', $markdown, $matches);
 
         return array_map(
-            fn (string $heading) => trim(strip_tags(Str::inlineMarkdown($heading, ['html_input' => 'strip']))),
+            fn (string $heading) => trim(html_entity_decode(strip_tags(Str::inlineMarkdown($heading, ['html_input' => 'strip'])), ENT_QUOTES | ENT_HTML5)),
             $matches[1],
         );
     }
