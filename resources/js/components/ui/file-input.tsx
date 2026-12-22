@@ -42,7 +42,7 @@ export function FileInput({
             />
             <label
                 htmlFor={id}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium shadow-xs transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-aria-invalid:border-destructive hover:bg-accent"
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-aria-invalid:border-destructive hover:bg-accent"
             >
                 <Paperclip className="size-4" />
                 {file ? 'Trocar arquivo' : 'Escolher arquivo'}

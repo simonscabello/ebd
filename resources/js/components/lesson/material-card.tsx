@@ -51,7 +51,7 @@ export function MaterialCard({ material }: { material: LessonMaterial }) {
                 className={cn(
                     'flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground',
                     material.type === 'pdf' &&
-                        'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
+                        'bg-danger-soft text-destructive-foreground',
                 )}
             >
                 <MaterialIcon type={material.type} className="size-6" />
@@ -60,7 +60,7 @@ export function MaterialCard({ material }: { material: LessonMaterial }) {
                 <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     {material.is_primary && (
                         <Star
-                            className="size-3.5 fill-current text-amber-500"
+                            className="size-3.5 fill-current text-warning"
                             aria-label="Material principal"
                         />
                     )}
@@ -85,7 +85,7 @@ export function MaterialCard({ material }: { material: LessonMaterial }) {
     );
 
     const cardClass =
-        'flex w-full items-start gap-3.5 rounded-2xl border bg-card p-3.5 text-left shadow-xs transition-colors';
+        'flex w-full items-start gap-3.5 rounded-2xl border bg-card p-3.5 text-left transition-colors';
 
     return (
         <div className="space-y-2">

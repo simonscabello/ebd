@@ -491,7 +491,7 @@ function AdvanceDialog({
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="outline" className="sm:ml-auto">
+                <Button variant="outline">
                     <Check /> {label}
                 </Button>
             </DialogTrigger>

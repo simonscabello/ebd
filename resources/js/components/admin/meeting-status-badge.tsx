@@ -2,9 +2,9 @@ import { cn } from '@/lib/utils';
 import type { MeetingStatus } from '@/types';
 
 const styles: Record<MeetingStatus, string> = {
-    planned: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200',
+    planned: 'bg-accent text-accent-foreground',
     held: 'bg-muted text-muted-foreground',
-    cancelled: 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200',
+    cancelled: 'bg-danger-soft text-destructive-foreground',
 };
 
 /**

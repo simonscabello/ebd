@@ -1,10 +1,11 @@
 import { Head, router } from '@inertiajs/react';
-import { Check, Lock } from 'lucide-react';
+import { BookOpen, Check, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ReadToggle } from '@/components/lesson/reading-plan';
 import { ReadingSheet } from '@/components/lesson/reading-sheet';
-import { Page, PageHeader } from '@/components/page';
+import { Page } from '@/components/page';
+import { Button } from '@/components/ui/button';
 import { cn, plural } from '@/lib/utils';
 import { show } from '@/routes/advent';
 import { destroy, store } from '@/routes/advent/checkins';
@@ -50,6 +51,7 @@ export default function Advent({
     const [open, setOpen] = useState(reading !== null);
     const [pending, setPending] = useState(false);
     const read = days.filter((day) => day.read).length;
+    const todayDay = today ? days[today - 1] : null;
     const current = reading ? days[reading.day - 1] : null;
 
     const openDay = (day: number) => {
@@ -84,66 +86,83 @@ export default function Advent({
         <>
             <Head title="Natal em Lucas" />
             <Page>
-                <PageHeader
-                    eyebrow="Especial de Natal"
-                    title="Natal em Lucas"
-                    description={
-                        upcoming
-                            ? `Um capítulo do Evangelho de Lucas por dia até o Natal. Começa em ${startsLabel}.`
-                            : 'Um capítulo do Evangelho de Lucas por dia até o Natal. Perdeu um dia? Dá para pôr em dia.'
-                    }
-                />
+                <header className="mb-10 overflow-hidden rounded-3xl bg-accent">
+                    <div className="p-5 sm:p-8">
+                        <p className="text-sm font-medium text-primary">
+                            Especial de Natal
+                        </p>
+                        <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight md:text-5xl">
+                            Natal em Lucas
+                        </h1>
+                        <p className="mt-2 max-w-prose text-pretty text-accent-foreground">
+                            {upcoming
+                                ? `Um capítulo do Evangelho de Lucas por dia até o Natal. Começa em ${startsLabel}.`
+                                : 'Um capítulo do Evangelho de Lucas por dia até o Natal. Perdeu um dia? Dá para pôr em dia.'}
+                        </p>
 
-                {/* Ilustrações no estilo das capas, já sem o fundo (public/images/advent). */}
-                <img
-                    src="/images/advent/capa.webp"
-                    alt=""
-                    width={900}
-                    height={438}
-                    className="mx-auto mb-6 h-auto w-full max-w-md"
-                />
-
-                <div className="mb-8">
-                    <div className="mb-2 flex items-baseline justify-between text-sm">
-                        <span className="font-medium">
-                            {read} de {days.length} capítulos
-                        </span>
-                        {read === days.length && (
-                            <span className="text-success-foreground">
-                                Evangelho completo!
+                        <div className="mt-6 mb-2 flex items-baseline justify-between text-sm font-medium">
+                            <span>
+                                {read} de {days.length} capítulos
                             </span>
+                            {read === days.length && (
+                                <span className="text-success-foreground">
+                                    Evangelho completo!
+                                </span>
+                            )}
+                        </div>
+                        <div
+                            className="h-2 overflow-hidden rounded-full bg-primary/15"
+                            role="progressbar"
+                            aria-label="Capítulos lidos"
+                            aria-valuemin={0}
+                            aria-valuemax={days.length}
+                            aria-valuenow={read}
+                        >
+                            <div
+                                className="h-full rounded-full bg-primary transition-[width]"
+                                style={{
+                                    width: `${(read / days.length) * 100}%`,
+                                }}
+                            />
+                        </div>
+
+                        {todayDay && !todayDay.read && (
+                            <Button
+                                size="lg"
+                                className="mt-6 w-full sm:w-auto"
+                                onClick={() => openDay(todayDay.day)}
+                            >
+                                <BookOpen /> Ler {todayDay.reference}
+                            </Button>
                         )}
                     </div>
-                    <div
-                        className="h-2 overflow-hidden rounded-full bg-muted"
-                        role="progressbar"
-                        aria-label="Capítulos lidos"
-                        aria-valuemin={0}
-                        aria-valuemax={days.length}
-                        aria-valuenow={read}
-                    >
-                        <div
-                            className="h-full rounded-full bg-primary transition-[width]"
-                            style={{ width: `${(read / days.length) * 100}%` }}
-                        />
-                    </div>
-                </div>
+                    {/* Ilustrações no estilo das capas, já sem o fundo (public/images/advent). */}
+                    <img
+                        src="/images/advent/capa.webp"
+                        alt=""
+                        width={900}
+                        height={438}
+                        className="block h-auto w-full dark:brightness-90"
+                    />
+                </header>
 
-                <div className="space-y-8 pb-10">
+                <div className="space-y-12 pb-10">
                     {blocks.map((block, index) => (
                         <section key={block.from}>
-                            <img
-                                src={`/images/advent/bloco-${index + 1}.webp`}
-                                alt=""
-                                loading="lazy"
-                                className="mb-3 h-28 w-auto max-w-full object-contain sm:h-36"
-                            />
-                            <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-                                <span className="font-mono">
-                                    {block.from}–{block.to}
-                                </span>{' '}
-                                · {block.title}
-                            </h2>
+                            <div className="mb-4 flex items-end justify-between gap-4 border-b">
+                                <h2 className="min-w-0 flex-1 pb-3 font-serif text-xl leading-snug font-semibold text-balance">
+                                    <span className="mb-1 block font-mono text-xs font-medium text-muted-foreground">
+                                        Lucas {block.from}–{block.to}
+                                    </span>
+                                    {block.title}
+                                </h2>
+                                <img
+                                    src={`/images/advent/bloco-${index + 1}.webp`}
+                                    alt=""
+                                    loading="lazy"
+                                    className="h-20 w-auto max-w-[45%] shrink-0 object-contain object-bottom sm:h-28 dark:brightness-90"
+                                />
+                            </div>
                             <ol className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                                 {days
                                     .slice(block.from - 1, block.to)
@@ -223,9 +242,10 @@ function DayTile({
                 day.locked
                     ? 'border-dashed text-muted-foreground'
                     : day.read
-                      ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
-                      : 'bg-card hover:bg-muted',
-                isToday && !day.read && 'border-primary ring-1 ring-primary',
+                      ? 'border-transparent bg-accent text-accent-foreground hover:bg-accent/70'
+                      : isToday
+                        ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+                        : 'bg-card hover:bg-muted',
             )}
         >
             <span className="flex items-start justify-between">
@@ -239,7 +259,10 @@ function DayTile({
                 ) : null}
             </span>
             <span
-                className={cn('text-xs', !day.read && 'text-muted-foreground')}
+                className={cn(
+                    'text-xs',
+                    !day.read && !isToday && 'text-muted-foreground',
+                )}
             >
                 {isToday && !day.read
                     ? 'Hoje'

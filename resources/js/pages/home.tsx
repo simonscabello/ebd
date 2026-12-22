@@ -109,8 +109,6 @@ export default function Home({
             <Head title="Início" />
 
             <Page className={cn(wide && 'lg:max-w-5xl')}>
-                <InstallAppBanner />
-                {isMember && <RemindersBanner />}
                 <header className="mb-6">
                     <h1 className="font-serif text-3xl font-semibold tracking-tight md:text-4xl">
                         {greeting}
@@ -118,6 +116,8 @@ export default function Home({
                     </h1>
                 </header>
 
+                <InstallAppBanner />
+                {isMember && <RemindersBanner />}
                 {advent && <AdventBanner advent={advent} />}
 
                 {classrooms.length > 1 && classroom && (
@@ -151,7 +151,7 @@ export default function Home({
                 {cancelledBefore.map((cancelled) => (
                     <p
                         key={cancelled.id}
-                        className="mb-3 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+                        className="mb-3 flex items-center gap-2 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-destructive-foreground"
                     >
                         <CalendarOff className="size-4 shrink-0" />
                         <span className="first-letter:uppercase">
@@ -277,18 +277,33 @@ function AdventBanner({ advent }: { advent: AdventCard }) {
                     ? adventShow.url({ query: { dia: advent.day } })
                     : adventShow.url()
             }
-            className="mb-6 flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4 transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="mb-6 flex items-center gap-3 rounded-2xl bg-accent/60 p-4 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
             <img
                 src="/images/advent/capa.webp"
                 alt=""
-                className="h-12 w-auto shrink-0"
+                className="h-11 w-auto shrink-0 sm:h-16"
             />
             <span className="min-w-0 flex-1">
-                <span className="block font-medium">Natal em Lucas</span>
+                <span className="block font-serif text-lg font-semibold">
+                    Natal em Lucas
+                </span>
                 <span className="block text-sm text-pretty text-muted-foreground">
                     {line}
                 </span>
+                {advent.state === 'open' && (
+                    <span
+                        aria-hidden
+                        className="mt-2 block h-1.5 overflow-hidden rounded-full bg-primary/15"
+                    >
+                        <span
+                            className="block h-full rounded-full bg-primary"
+                            style={{
+                                width: `${(advent.read / advent.total) * 100}%`,
+                            }}
+                        />
+                    </span>
+                )}
             </span>
             <ChevronRight
                 className="size-5 shrink-0 text-muted-foreground"

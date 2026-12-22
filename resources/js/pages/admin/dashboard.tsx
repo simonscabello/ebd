@@ -343,7 +343,7 @@ function ClassroomCardView({ classroom }: { classroom: ClassroomCard }) {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-                <Button asChild>
+                <Button asChild variant="outline">
                     <Link href={hub}>
                         Abrir classe <ChevronRight />
                     </Link>

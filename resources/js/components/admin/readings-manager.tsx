@@ -102,7 +102,7 @@ export function ReadingsManager({
                                                 {reading.passage.verses[0].text}
                                             </p>
                                         ) : (
-                                            <p className="mt-1 flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+                                            <p className="mt-1 flex items-center gap-1 text-xs text-warning-foreground">
                                                 <CircleAlert className="size-3.5" />
                                                 Sem texto: referência não
                                                 reconhecida.

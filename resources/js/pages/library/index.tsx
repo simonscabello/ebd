@@ -283,7 +283,7 @@ export default function LibraryIndex({
                                         <li key={lesson.id}>
                                             <Link
                                                 href={show(lesson.slug)}
-                                                className="block rounded-2xl border bg-card p-4 shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/20"
+                                                className="block rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/20"
                                             >
                                                 <p className="text-sm text-muted-foreground">
                                                     {[
@@ -502,7 +502,9 @@ function ShelfCard({
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
                 <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{shelf.title}</span>
+                    <span className="block font-serif text-lg leading-snug font-semibold">
+                        {shelf.title}
+                    </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                         {shelf.current && (
                             <span className="rounded-md bg-success-soft px-2 py-0.5 font-medium text-success-foreground">
