@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Church;
 use App\Models\Lesson;
+use App\Models\Reflection;
 use App\Support\Bible\Bible;
 use App\Support\Bible\Reference;
 use App\Support\ChurchFeatures;
@@ -28,7 +29,12 @@ class BibleController extends Controller
             'ref' => ['required', 'string', 'max:500'],
             // De qual lição veio o pedido: o texto segue a igreja dela.
             'licao' => ['nullable', 'string', 'max:200'],
+            'reflexao' => ['nullable', 'string', 'max:200'],
         ]);
+
+        if (isset($validated['reflexao'])) {
+            return self::forReflection($request, $validated['reflexao'], $validated['ref']);
+        }
 
         $lesson = isset($validated['licao'])
             ? Lesson::query()->where('slug', $validated['licao'])->first()
@@ -58,7 +64,31 @@ class BibleController extends Controller
             ? self::lessonReferences($lesson)
             : null;
 
-        $references = array_slice(array_filter(array_map('trim', explode('|', $validated['ref']))), 0, 12);
+        return self::respond($validated['ref'], $shows, $allowed);
+    }
+
+    /** Reflexão do dono: mesma regra da lição, com a licença da igreja principal. */
+    private static function forReflection(Request $request, string $slug, string $ref): JsonResponse
+    {
+        $isOwner = $request->user()?->can('own-platform') ?? false;
+        $reflection = Reflection::query()
+            ->where('slug', $slug)
+            ->when(! $isOwner, fn ($query) => $query->whereNotNull('published_at'))
+            ->first();
+
+        return self::respond(
+            $ref,
+            $reflection !== null && (bool) Church::primary()?->shows_bible_text,
+            $reflection === null || $isOwner ? null : self::references([], [$reflection->bible_reference, $reflection->body]),
+        );
+    }
+
+    /**
+     * @param  array<string, true>|null  $allowed  null = qualquer trecho
+     */
+    private static function respond(string $ref, bool $shows, ?array $allowed): JsonResponse
+    {
+        $references = array_slice(array_filter(array_map('trim', explode('|', $ref))), 0, 12);
 
         return response()->json([
             'passages' => array_map(fn (string $reference) => [
@@ -83,9 +113,22 @@ class BibleController extends Controller
     {
         $lesson->loadMissing(['readings', 'blocks']);
 
+        return self::references(
+            [$lesson->bible_reference, $lesson->key_verse, ...$lesson->readings->pluck('reference')],
+            [$lesson->content, ...$lesson->blocks->pluck('body')],
+        );
+    }
+
+    /**
+     * @param  array<int, string|null>  $references
+     * @param  array<int, string|null>  $texts  em Markdown
+     * @return array<string, true>
+     */
+    private static function references(array $references, array $texts): array
+    {
         $labels = [];
 
-        foreach ([$lesson->bible_reference, $lesson->key_verse, ...$lesson->readings->pluck('reference')] as $reference) {
+        foreach ($references as $reference) {
             $label = self::normalize((string) $reference);
 
             if ($label !== '') {
@@ -94,7 +137,7 @@ class BibleController extends Controller
         }
 
         // O mesmo HTML que a página recebe: os botões trazem o grupo inteiro.
-        foreach ([$lesson->content, ...$lesson->blocks->pluck('body')] as $markdown) {
+        foreach ($texts as $markdown) {
             preg_match_all('/data-bible="([^"]*)"/', (string) Markdown::toHtml($markdown), $matches);
 
             foreach ($matches[1] as $group) {

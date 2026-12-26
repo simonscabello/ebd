@@ -20,7 +20,11 @@ import type { ReactNode } from 'react';
 import type { BlockKindOption } from '@/components/admin/blocks-manager';
 import { BlocksManager } from '@/components/admin/blocks-manager';
 import { LessonAudioManager } from '@/components/admin/lesson-audio-manager';
-import { LessonCoverManager } from '@/components/admin/lesson-cover-manager';
+import { CoverManager } from '@/components/admin/cover-manager';
+import {
+    destroy as removeCover,
+    store as storeCover,
+} from '@/routes/admin/lessons/cover';
 import { LessonForm } from '@/components/admin/lesson-form';
 import type { MaterialTypeOption } from '@/components/admin/materials-manager';
 import { MaterialsManager } from '@/components/admin/materials-manager';
@@ -269,9 +273,11 @@ export default function EditLesson({
                     </Section>
 
                     <Section id="capa" title="Capa" icon={<ImageIcon />}>
-                        <LessonCoverManager
-                            lessonId={lesson.id}
+                        <CoverManager
+                            storeUrl={storeCover.url(lesson.id)}
+                            destroyUrl={removeCover.url(lesson.id)}
                             coverUrl={lesson.cover_url}
+                            hint="Imagem quadrada de pelo menos 600 × 600 px (JPEG, PNG ou WebP). Aparece no Início, na página da lição, no episódio do podcast e na prévia do link da lição pública."
                         />
                     </Section>
 

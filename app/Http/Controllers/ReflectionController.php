@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Actions\Reflections\SaveReflectionCover;
+use App\Models\PushSubscription;
+use App\Models\Reflection;
+use App\Models\ReflectionComment;
+use App\Support\ChurchCalendar;
+use App\Support\Markdown;
+use App\Support\Push\PushMessage;
+use App\Support\Push\PushSender;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Reflexões: o blog público do dono do site. Ler, curtir e comentar não
+ * exigem conta; o comentário só aparece depois de aprovado (Owner\ReflectionController).
+ */
+class ReflectionController extends Controller
+{
+    private const VISITOR_COOKIE = 'reflexoes_visitante';
+
+    public function index(): Response
+    {
+        // shortcut: lista sem páginas, dividir quando passar de umas 100 reflexões.
+        $reflections = Reflection::query()
+            ->whereNotNull('published_at')
+            ->orderByDesc('published_at')
+            ->get();
+
+        return Inertia::render('site/reflections', [
+            'reflections' => array_values($reflections->map(fn (Reflection $item) => [
+                'slug' => $item->slug,
+                'title' => $item->title,
+                'bible_reference' => $item->bible_reference,
+                'excerpt' => $item->excerpt(),
+                'cover_url' => $item->coverUrl(),
+                'published_on' => self::date($item->published_at),
+            ])->all()),
+        ])->withViewData(['meta' => [
+            'title' => 'Reflexões · '.config('brand.name'),
+            'description' => 'Reflexões curtas sobre a Bíblia e a vida cristã.',
+            'url' => route('reflections.index'),
+        ]]);
+    }
+
+    public function show(Request $request, Reflection $reflection): Response
+    {
+        $isOwner = $request->user()?->can('own-platform') ?? false;
+
+        // O dono abre o rascunho para conferir; para os outros, ele não existe.
+        abort_unless($reflection->published_at !== null || $isOwner, 404);
+
+        $visitor = $request->cookie(self::VISITOR_COOKIE);
+        $url = route('reflections.show', $reflection->slug);
+
+        return Inertia::render('site/reflection', [
+            'reflection' => [
+                'id' => $reflection->id,
+                'slug' => $reflection->slug,
+                'title' => $reflection->title,
+                'bible_reference_html' => Markdown::toHtml($reflection->bible_reference),
+                'html' => Markdown::toHtml($reflection->body),
+                'author' => $reflection->author?->name,
+                'cover_url' => $reflection->coverUrl(),
+                'published_on' => self::date($reflection->published_at),
+                'comments_open' => $reflection->comments_open,
+                'url' => $url,
+            ],
+            'likes' => $reflection->likes()->count(),
+            'liked' => is_string($visitor) && $reflection->likes()->where('visitor', $visitor)->exists(),
+            'comments' => array_values($reflection->comments()->whereNotNull('approved_at')->orderBy('id')->get()
+                ->map(fn (ReflectionComment $comment) => [
+                    'id' => $comment->id,
+                    'name' => $comment->name,
+                    'body' => $comment->body,
+                    'created_on' => self::date($comment->created_at),
+                ])->all()),
+            'canManage' => $isOwner,
+        ])->withViewData([
+            'meta' => [
+                'title' => $reflection->title.' · '.config('brand.name'),
+                'description' => $reflection->excerpt(),
+                'url' => $url,
+            ],
+            'ogImage' => $reflection->published_at !== null ? $reflection->coverUrl() : null,
+            'ogImageSize' => [SaveReflectionCover::WIDTH, SaveReflectionCover::HEIGHT],
+        ]);
+    }
+
+    /** Curte ou descurte: um voto por navegador. */
+    public function like(Request $request, Reflection $reflection): RedirectResponse
+    {
+        abort_if($reflection->published_at === null, 404);
+
+        $visitor = $request->cookie(self::VISITOR_COOKIE);
+
+        if (! is_string($visitor) || ! Str::isUuid($visitor)) {
+            $visitor = (string) Str::uuid();
+            Cookie::queue(Cookie::forever(self::VISITOR_COOKIE, $visitor));
+        }
+
+        if ($reflection->likes()->where('visitor', $visitor)->delete() === 0) {
+            // insertOrIgnore: dois toques ao mesmo tempo não viram erro.
+            $reflection->likes()->insertOrIgnore([
+                'reflection_id' => $reflection->id,
+                'visitor' => $visitor,
+                'created_at' => now(),
+            ]);
+        }
+
+        return back();
+    }
+
+    public function comment(Request $request, Reflection $reflection, PushSender $push): RedirectResponse
+    {
+        abort_if($reflection->published_at === null, 404);
+        abort_unless($reflection->comments_open, 403);
+
+        $comment = $reflection->comments()->create($request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'body' => ['required', 'string', 'max:2000'],
+        ], [], ['name' => 'nome', 'body' => 'comentário']));
+
+        $push->send(
+            PushSubscription::query()->whereRelation('user', 'is_admin', true)->get(),
+            new PushMessage(
+                title: 'Comentário para aprovar',
+                body: "{$comment->name} em “{$reflection->title}”:\n".PushMessage::excerpt($comment->body, 120),
+                url: route('owner.reflections.index'),
+                tag: 'reflection-comments',
+            ),
+        );
+
+        $this->toast('Comentário enviado. Ele aparece aqui depois de aprovado.');
+
+        return back();
+    }
+
+    private static function date(?\DateTimeInterface $date): ?string
+    {
+        return $date === null
+            ? null
+            : ChurchCalendar::formatShort(CarbonImmutable::instance($date)->timezone(ChurchCalendar::timezone()));
+    }
+}

@@ -46,8 +46,8 @@
         <meta property="og:site_name" content="{{ config('brand.name') }}">
         @if (! empty($ogImage))
             <meta property="og:image" content="{{ $ogImage }}">
-            <meta property="og:image:width" content="{{ config('ebd.covers.size') }}">
-            <meta property="og:image:height" content="{{ config('ebd.covers.size') }}">
+            <meta property="og:image:width" content="{{ $ogImageSize[0] ?? config('ebd.covers.size') }}">
+            <meta property="og:image:height" content="{{ $ogImageSize[1] ?? config('ebd.covers.size') }}">
         @else
             <meta property="og:image" content="{{ url('/brand/og-didache.png') }}">
             <meta property="og:image:width" content="1200">

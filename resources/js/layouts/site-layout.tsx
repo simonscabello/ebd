@@ -4,6 +4,7 @@ import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import { brand } from '@/lib/brand';
 import { help, home, library, login, register, support } from '@/routes';
+import { index as reflections } from '@/routes/reflections';
 
 /**
  * Casca do site público ("/" para visitantes e "Apoie"): cabeçalho simples
@@ -29,9 +30,12 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                         <AppLogo />
                     </Link>
                     <nav
-                        aria-label="Acesso"
-                        className="flex items-center gap-2"
+                        aria-label="Principal"
+                        className="flex items-center gap-1 sm:gap-2"
                     >
+                        <Button asChild variant="ghost" size="sm">
+                            <Link href={reflections()}>Reflexões</Link>
+                        </Button>
                         {auth.user ? (
                             <Button asChild size="sm">
                                 <Link href={home()}>Abrir o app</Link>
@@ -81,6 +85,12 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                             className="text-muted-foreground hover:text-foreground"
                         >
                             Como funciona
+                        </Link>
+                        <Link
+                            href={reflections()}
+                            className="text-muted-foreground hover:text-foreground"
+                        >
+                            Reflexões
                         </Link>
                         <Link
                             href={library()}

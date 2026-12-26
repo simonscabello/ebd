@@ -139,6 +139,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('engagement', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: self::clientIp($request)));
 
+        // Comentário sem conta nas reflexões: cada um avisa o dono no celular.
+        RateLimiter::for('public-comments', fn (Request $request) => [
+            Limit::perMinute(3)->by('min:'.self::clientIp($request)),
+            Limit::perDay(30)->by('day:'.self::clientIp($request)),
+        ]);
+
         RateLimiter::for('study-helper', fn (Request $request) => Limit::perMinute(5)->by($request->user()?->id ?: self::clientIp($request)));
 
         RateLimiter::for('library', fn (Request $request) => Limit::perMinute(90)->by($request->user()?->id ?: self::clientIp($request)));

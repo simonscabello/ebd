@@ -15,16 +15,20 @@ type State =
     | { status: 'error' };
 
 /**
- * Lição da página (a aberta, ou a da semana no início). O texto bíblico
- * segue a igreja dela: o servidor só manda o trecho onde há licença.
+ * Lição da página (a aberta, ou a da semana no início) ou reflexão. O texto
+ * bíblico segue a igreja dela: o servidor só manda o trecho onde há licença.
  */
-function usePageLessonSlug(): string | undefined {
+function usePageSource(): { licao?: string; reflexao?: string } {
     const props = usePage().props as {
+        reflection?: { slug?: string } | null;
         lesson?: { slug?: string } | null;
         week?: { lesson?: { slug?: string } | null } | null;
     };
 
-    return props.lesson?.slug ?? props.week?.lesson?.slug;
+    return {
+        licao: props.lesson?.slug ?? props.week?.lesson?.slug,
+        reflexao: props.reflection?.slug,
+    };
 }
 
 /**
@@ -83,7 +87,7 @@ function BibleReferenceSheet({
     onOpenChange: (open: boolean) => void;
 }) {
     const [loaded, setLoaded] = useState<{ group: string; state: State }>();
-    const lesson = usePageLessonSlug();
+    const { licao, reflexao } = usePageSource();
 
     // Busca ao abrir um grupo novo; o mesmo grupo de novo usa o que já veio.
     useEffect(() => {
@@ -93,7 +97,7 @@ function BibleReferenceSheet({
 
         const controller = new AbortController();
 
-        fetch(show.url({ query: { ref: group, licao: lesson } }), {
+        fetch(show.url({ query: { ref: group, licao, reflexao } }), {
             headers: {
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
@@ -116,7 +120,7 @@ function BibleReferenceSheet({
             });
 
         return () => controller.abort();
-    }, [group, lesson]);
+    }, [group, licao, reflexao]);
 
     const references = group ? group.split('|') : [];
     const state: State =
