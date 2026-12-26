@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\LessonResource;
 use App\Models\Lesson;
+use App\Models\Reflection;
 use App\Support\PixCode;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,6 +35,22 @@ class SiteController extends Controller
             'description' => 'Estudo bíblico da semana no celular para a classe da sua igreja: o aluno estuda um pouco por dia, o professor acompanha a turma e faz a chamada. Gratuito.',
             'url' => route('home'),
         ]]);
+    }
+
+    /** Páginas públicas para os buscadores. */
+    public function sitemap(): HttpResponse
+    {
+        $reflections = Reflection::query()->whereNotNull('published_at')->orderByDesc('published_at')->get();
+
+        return response()->view('sitemap', ['pages' => [
+            ['url' => route('home')],
+            ['url' => route('support')],
+            ['url' => route('reflections.index')],
+            ...$reflections->map(fn (Reflection $item) => [
+                'url' => route('reflections.show', $item->slug),
+                'updated' => $item->updated_at?->toIso8601String(),
+            ])->all(),
+        ]])->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     public function support(): Response

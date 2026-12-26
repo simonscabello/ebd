@@ -57,6 +57,7 @@ class ListReflections extends EbdTool
             'id' => $reflection->id,
             'title' => $reflection->title,
             'bible_reference' => $reflection->bible_reference,
+            'summary' => $reflection->summary,
             'published' => $reflection->published_at !== null,
             'comments_open' => $reflection->comments_open,
             'url' => route('reflections.show', $reflection->slug),

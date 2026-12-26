@@ -67,7 +67,7 @@ class ReflectionController extends Controller
     {
         return Inertia::render('owner/reflections/form', [
             'reflection' => [
-                ...$reflection->only(['id', 'slug', 'title', 'bible_reference', 'body', 'comments_open']),
+                ...$reflection->only(['id', 'slug', 'title', 'bible_reference', 'summary', 'body', 'comments_open']),
                 'published' => $reflection->published_at !== null,
                 'cover_url' => $reflection->coverUrl(),
             ],
