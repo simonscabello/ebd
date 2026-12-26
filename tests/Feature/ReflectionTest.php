@@ -3,12 +3,18 @@
 namespace Tests\Feature;
 
 use App\Enums\BibleBook;
+use App\Mcp\Servers\EbdServer;
+use App\Mcp\Tools\ListReflections;
+use App\Mcp\Tools\SaveReflectionTool;
 use App\Models\Church;
 use App\Models\PushSubscription;
 use App\Models\Reflection;
 use App\Models\User;
 use App\Support\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\FakeBible;
@@ -127,6 +133,62 @@ class ReflectionTest extends TestCase
 
         $this->delete("/dono/comentarios/{$comment->id}");
         $this->assertSame(0, $reflection->comments()->count());
+    }
+
+    public function test_the_owner_writes_and_publishes_through_the_mcp(): void
+    {
+        $owner = User::factory()->admin()->create();
+        $churchAdmin = User::factory()->create();
+        Church::factory()->create()->admins()->attach($churchAdmin);
+
+        EbdServer::actingAs($churchAdmin)->tools()->assertNotRegistered([ListReflections::class, SaveReflectionTool::class]);
+
+        $mcp = EbdServer::actingAs($owner);
+        $mcp->tool(SaveReflectionTool::class, ['title' => 'Um', 'body' => 'Texto'])
+            ->assertOk()->assertSee(['"published":false', 'capa-envio']);
+
+        $reflection = Reflection::query()->sole();
+        $this->assertSame($owner->id, $reflection->user_id);
+
+        // Só o que foi mandado muda.
+        $mcp->tool(SaveReflectionTool::class, ['reflection_id' => $reflection->id, 'published' => true])->assertOk();
+        $this->assertNotNull($reflection->refresh()->published_at);
+        $this->assertSame('Texto', $reflection->body);
+
+        $mcp->tool(ListReflections::class, ['reflection_id' => $reflection->id])->assertOk()->assertSee('"body":"Texto"');
+        $mcp->tool(SaveReflectionTool::class, ['reflection_id' => 999])->assertHasErrors();
+    }
+
+    public function test_the_cover_is_sent_by_a_signed_link_and_used_in_the_link_preview(): void
+    {
+        Storage::fake('local');
+        config(['ebd.materials.disk' => 'local']);
+        $reflection = Reflection::factory()->create();
+        $send = fn (string $url, int $size = 1400) => $this->postJson($url, ['cover' => UploadedFile::fake()->image('capa.png', $size, $size)]);
+        $signed = URL::temporarySignedRoute('reflections.cover.upload', now()->addMinutes(30), ['reflection' => $reflection->id]);
+
+        $send("/reflexoes/{$reflection->id}/capa-envio")->assertForbidden();
+        $send($signed, 300)->assertJsonValidationErrors('cover');
+        $send($signed)->assertOk();
+
+        $first = $reflection->refresh()->cover_path;
+        $this->assertSame([1200, 630], array_slice((array) getimagesizefromstring((string) Storage::disk('local')->get($first)), 0, 2));
+        $this->get((string) $reflection->coverUrl())->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get("/reflexoes/{$reflection->slug}")
+            ->assertSee('<meta property="og:image" content="'.$reflection->coverUrl().'">', false)
+            ->assertSee('<meta property="og:image:height" content="630">', false);
+
+        $send($signed)->assertOk();
+        Storage::disk('local')->assertMissing($first);
+
+        $this->travel(31)->minutes();
+        $send($signed)->assertForbidden();
+
+        $reflection->refresh()->forceFill(['published_at' => null])->save();
+        $this->get((string) $reflection->coverUrl())->assertNotFound();
+
+        $this->actingAs(User::factory()->admin()->create())->delete("/dono/reflexoes/{$reflection->id}");
+        Storage::disk('local')->assertMissing($reflection->cover_path);
     }
 
     public function test_closed_comments_are_refused(): void

@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Actions\Reflections\SaveReflection;
+use App\Actions\Reflections\SaveReflectionCover;
 use App\Http\Controllers\Controller;
 use App\Models\Reflection;
 use App\Models\ReflectionComment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -69,6 +69,7 @@ class ReflectionController extends Controller
             'reflection' => [
                 ...$reflection->only(['id', 'slug', 'title', 'bible_reference', 'body', 'comments_open']),
                 'published' => $reflection->published_at !== null,
+                'cover_url' => $reflection->coverUrl(),
             ],
         ]);
     }
@@ -78,8 +79,9 @@ class ReflectionController extends Controller
         return $this->save($request, $reflection);
     }
 
-    public function destroy(Reflection $reflection): RedirectResponse
+    public function destroy(Reflection $reflection, SaveReflectionCover $cover): RedirectResponse
     {
+        $cover->remove($reflection);
         $reflection->delete();
 
         $this->toast('Reflexão apagada.');
@@ -108,37 +110,11 @@ class ReflectionController extends Controller
 
     private function save(Request $request, Reflection $reflection): RedirectResponse
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:150'],
-            'bible_reference' => ['nullable', 'string', 'max:150'],
-            'body' => ['required', 'string', 'max:50000'],
-            'comments_open' => ['required', 'boolean'],
-            'published' => ['required', 'boolean'],
-        ], [], ['title' => 'título', 'bible_reference' => 'texto-base', 'body' => 'texto']);
-
-        // Depois de publicada, o endereço não muda: o link já foi compartilhado.
-        if ($reflection->published_at === null) {
-            $reflection->slug = $this->slug($data['title'], $reflection->id);
-        }
-
-        $reflection->fill(Arr::except($data, 'published'));
-        $reflection->published_at = $data['published'] ? ($reflection->published_at ?? now()) : null;
-        $reflection->save();
+        $data = $request->validate(SaveReflection::RULES, [], SaveReflection::ATTRIBUTES);
+        app(SaveReflection::class)->handle($reflection, $data);
 
         $this->toast($data['published'] ? 'Reflexão publicada.' : 'Rascunho salvo.');
 
         return to_route('owner.reflections.edit', $reflection->id);
-    }
-
-    private function slug(string $title, ?int $ignoreId): string
-    {
-        $base = Str::slug($title) ?: 'reflexao';
-        $slug = $base;
-
-        for ($n = 2; Reflection::query()->where('slug', $slug)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists(); $n++) {
-            $slug = "{$base}-{$n}";
-        }
-
-        return $slug;
     }
 }

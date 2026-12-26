@@ -24,16 +24,18 @@ class SaveLessonCover
     /** @param  string  $bytes  conteúdo do arquivo (JPEG, PNG ou WebP) */
     public function handle(Lesson $lesson, string $bytes, string $field = 'cover'): Lesson
     {
-        $source = $this->read($bytes, $field);
+        $source = self::read($bytes, $field);
 
         $disk = (string) config('ebd.materials.disk');
         $path = config('ebd.covers.directory').'/'.$lesson->id.'/'.Str::random(32).'.jpg';
         $options = ['visibility' => 'private', 'ContentType' => 'image/jpeg'];
 
-        $large = $this->squareJpeg($source, max(1, (int) config('ebd.covers.size')));
+        $size = max(1, (int) config('ebd.covers.size'));
+        $small = max(1, (int) config('ebd.covers.thumbnail_size'));
+        $large = self::jpeg($source, $size, $size);
 
         if (! Storage::disk($disk)->put($path, $large, $options)
-            || ! Storage::disk($disk)->put(self::thumbnailPath($path), $this->squareJpeg($source, max(1, (int) config('ebd.covers.thumbnail_size'))), $options)) {
+            || ! Storage::disk($disk)->put(self::thumbnailPath($path), self::jpeg($source, $small, $small), $options)) {
             Storage::disk($disk)->delete([$path, self::thumbnailPath($path)]);
 
             throw ValidationException::withMessages([$field => 'Não foi possível salvar a capa. Tente de novo.']);
@@ -119,7 +121,7 @@ class SaveLessonCover
         Storage::disk($disk)->delete([$path, self::thumbnailPath($path), self::cutoutPath($path)]);
     }
 
-    private function read(string $bytes, string $field): GdImage
+    public static function read(string $bytes, string $field): GdImage
     {
         $info = @getimagesizefromstring($bytes);
 
@@ -148,17 +150,22 @@ class SaveLessonCover
         return $source;
     }
 
-    /** @param  positive-int  $size */
-    private function squareJpeg(GdImage $source, int $size): string
+    /**
+     * Recorta no centro, na proporção pedida.
+     *
+     * @param  positive-int  $width
+     * @param  positive-int  $height
+     */
+    public static function jpeg(GdImage $source, int $width, int $height): string
     {
-        $width = imagesx($source);
-        $height = imagesy($source);
-        $side = min($width, $height);
-        $target = imagecreatetruecolor($size, $size);
+        $scale = min(imagesx($source) / $width, imagesy($source) / $height);
+        $cropWidth = (int) round($width * $scale);
+        $cropHeight = (int) round($height * $scale);
+        $target = imagecreatetruecolor($width, $height);
 
         // Fundo branco sob PNG transparente (o JPEG não tem transparência).
         imagefill($target, 0, 0, (int) imagecolorallocate($target, 255, 255, 255));
-        imagecopyresampled($target, $source, 0, 0, intdiv($width - $side, 2), intdiv($height - $side, 2), $size, $size, $side, $side);
+        imagecopyresampled($target, $source, 0, 0, intdiv(imagesx($source) - $cropWidth, 2), intdiv(imagesy($source) - $cropHeight, 2), $width, $height, $cropWidth, $cropHeight);
 
         // Progressivo e qualidade 80: cerca de 100 KB a 1400 px, sem perda visível.
         imageinterlace($target, true);

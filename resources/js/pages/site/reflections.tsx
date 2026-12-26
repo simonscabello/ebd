@@ -8,6 +8,7 @@ type Item = {
     title: string;
     bible_reference: string | null;
     excerpt: string;
+    cover_url: string | null;
     published_on: string;
 };
 
@@ -35,6 +36,16 @@ export default function Reflections({ reflections }: { reflections: Item[] }) {
                                     href={show(item.slug)}
                                     className="group block rounded-lg py-6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
+                                    {item.cover_url && (
+                                        <img
+                                            src={item.cover_url}
+                                            alt=""
+                                            width={1200}
+                                            height={630}
+                                            loading="lazy"
+                                            className="mb-4 h-auto w-full rounded-2xl ring-1 ring-border"
+                                        />
+                                    )}
                                     <p className="text-sm text-muted-foreground">
                                         {item.published_on}
                                         {item.bible_reference &&

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('slug', 180)->unique();
             $table->string('bible_reference', 150)->nullable();
             $table->text('body');
+            $table->string('cover_path')->nullable();
             $table->boolean('comments_open')->default(true);
             $table->timestamp('published_at')->nullable()->index();
             $table->timestamps();

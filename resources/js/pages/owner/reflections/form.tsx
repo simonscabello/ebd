@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import type { ClipboardEvent, FormEvent } from 'react';
+import { CoverManager } from '@/components/admin/cover-manager';
 import { MarkdownEditor } from '@/components/admin/markdown-editor';
 import { UnsavedHint } from '@/components/admin/unsaved-hint';
 import { useConfirm } from '@/components/confirm-dialog';
@@ -11,6 +12,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { whatsappToMarkdown } from '@/lib/whatsapp-markdown';
 import { destroy, index, store, update } from '@/routes/owner/reflections';
+import {
+    destroy as removeCover,
+    store as storeCover,
+} from '@/routes/owner/reflections/cover';
 import { show } from '@/routes/reflections';
 
 type Reflection = {
@@ -21,6 +26,7 @@ type Reflection = {
     body: string;
     comments_open: boolean;
     published: boolean;
+    cover_url: string | null;
 };
 
 /** Cola do WhatsApp com o negrito certo, mantendo o desfazer do navegador. */
@@ -117,6 +123,18 @@ export default function ReflectionForm({
                         )
                     }
                 />
+
+                {reflection && (
+                    <div className="mb-6">
+                        <CoverManager
+                            storeUrl={storeCover.url(reflection.id)}
+                            destroyUrl={removeCover.url(reflection.id)}
+                            coverUrl={reflection.cover_url}
+                            hint="Capa deitada, de preferência com 1200 × 630 px ou mais (JPEG, PNG ou WebP). Aparece no topo do texto, na lista e na prévia do link."
+                            className="aspect-[40/21] w-full sm:w-72"
+                        />
+                    </div>
+                )}
 
                 <form onSubmit={submit} className="space-y-6">
                     <Field

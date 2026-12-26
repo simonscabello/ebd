@@ -20,6 +20,7 @@ use App\Http\Controllers\PodcastController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReadingCheckinController;
 use App\Http\Controllers\ReflectionController;
+use App\Http\Controllers\ReflectionCoverController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StudyQuestionController;
 use App\Models\Classroom;
@@ -45,6 +46,13 @@ Route::get('apoie', [SiteController::class, 'support'])->name('support');
 // Reflexões: o blog público do dono. Curtir e comentar não exigem conta.
 Route::get('reflexoes', [ReflectionController::class, 'index'])->name('reflections.index');
 Route::get('reflexoes/{reflection:slug}', [ReflectionController::class, 'show'])->name('reflections.show');
+Route::get('reflexoes/{reflection:slug}/capa', [ReflectionCoverController::class, 'show'])
+    ->middleware('throttle:covers')
+    ->name('reflections.cover');
+// Capa enviada por um agente (curl), sem sessão: o link assinado vem do save_reflection.
+Route::post('reflexoes/{reflection}/capa-envio', [ReflectionCoverController::class, 'upload'])
+    ->middleware(['signed', 'throttle:engagement'])
+    ->name('reflections.cover.upload');
 Route::post('reflexoes/{reflection:slug}/curtida', [ReflectionController::class, 'like'])
     ->middleware('throttle:engagement')
     ->name('reflections.like');
@@ -166,6 +174,8 @@ Route::middleware(['auth', 'can:own-platform'])
             ->parameters(['reflexoes' => 'reflection'])
             ->names('reflections')
             ->except(['show']);
+        Route::post('reflexoes/{reflection}/capa', [ReflectionCoverController::class, 'store'])->name('reflections.cover.store');
+        Route::delete('reflexoes/{reflection}/capa', [ReflectionCoverController::class, 'destroy'])->name('reflections.cover.destroy');
         Route::post('comentarios/{comment}/aprovar', [Owner\ReflectionController::class, 'approve'])->name('reflection-comments.approve');
         Route::delete('comentarios/{comment}', [Owner\ReflectionController::class, 'destroyComment'])->name('reflection-comments.destroy');
     });

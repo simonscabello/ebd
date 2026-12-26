@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Reflections\SaveReflectionCover;
 use App\Models\PushSubscription;
 use App\Models\Reflection;
 use App\Models\ReflectionComment;
@@ -39,6 +40,7 @@ class ReflectionController extends Controller
                 'title' => $item->title,
                 'bible_reference' => $item->bible_reference,
                 'excerpt' => $item->excerpt(),
+                'cover_url' => $item->coverUrl(),
                 'published_on' => self::date($item->published_at),
             ])->all()),
         ])->withViewData(['meta' => [
@@ -66,6 +68,7 @@ class ReflectionController extends Controller
                 'bible_reference_html' => Markdown::toHtml($reflection->bible_reference),
                 'html' => Markdown::toHtml($reflection->body),
                 'author' => $reflection->author?->name,
+                'cover_url' => $reflection->coverUrl(),
                 'published_on' => self::date($reflection->published_at),
                 'comments_open' => $reflection->comments_open,
                 'url' => $url,
@@ -80,11 +83,15 @@ class ReflectionController extends Controller
                     'created_on' => self::date($comment->created_at),
                 ])->all()),
             'canManage' => $isOwner,
-        ])->withViewData(['meta' => [
-            'title' => $reflection->title.' · '.config('brand.name'),
-            'description' => $reflection->excerpt(),
-            'url' => $url,
-        ]]);
+        ])->withViewData([
+            'meta' => [
+                'title' => $reflection->title.' · '.config('brand.name'),
+                'description' => $reflection->excerpt(),
+                'url' => $url,
+            ],
+            'ogImage' => $reflection->published_at !== null ? $reflection->coverUrl() : null,
+            'ogImageSize' => [SaveReflectionCover::WIDTH, SaveReflectionCover::HEIGHT],
+        ]);
     }
 
     /** Curte ou descurte: um voto por navegador. */

@@ -24,6 +24,7 @@ type Reflection = {
     bible_reference_html: string | null;
     html: string;
     author: string | null;
+    cover_url: string | null;
     /** Nulo = rascunho (só o dono abre). */
     published_on: string | null;
     comments_open: boolean;
@@ -61,6 +62,15 @@ export default function ReflectionPage({
                     ]}
                 />
                 <article>
+                    {reflection.cover_url && (
+                        <img
+                            src={reflection.cover_url}
+                            alt=""
+                            width={1200}
+                            height={630}
+                            className="mb-6 h-auto w-full rounded-2xl ring-1 ring-border"
+                        />
+                    )}
                     <header className="mb-8">
                         <h1 className="font-serif text-3xl font-semibold tracking-tight text-balance md:text-4xl">
                             {reflection.title}

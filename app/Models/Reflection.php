@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
  * @property string $slug
  * @property string|null $bible_reference
  * @property string $body
+ * @property string|null $cover_path
  * @property bool $comments_open
  * @property CarbonInterface|null $published_at
  * @property-read User|null $author
@@ -64,6 +65,14 @@ class Reflection extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(ReflectionComment::class);
+    }
+
+    /** ?v= muda a cada troca, para o navegador não reaproveitar a antiga. */
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path === null
+            ? null
+            : route('reflections.cover', ['reflection' => $this->slug, 'v' => substr(md5($this->cover_path), 0, 8)]);
     }
 
     /** Começo do texto, sem marcação: a lista e a prévia do link. */
