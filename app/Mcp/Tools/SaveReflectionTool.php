@@ -36,6 +36,7 @@ class SaveReflectionTool extends EbdTool
             'reflection_id' => $schema->integer()->description('Id da reflexão a editar (veja list_reflections). Omita para criar.'),
             'title' => $schema->string()->description('Título, sem marcação. Obrigatório ao criar.'),
             'bible_reference' => $schema->string()->description('Texto-base, ex.: Jeremias 23.1-4,16-22. Não repita no corpo.'),
+            'summary' => $schema->string()->description('Resumo de 1 ou 2 frases, até 200 caracteres (ideal até 150), sem marcação: é a descrição na prévia do link, no Google e na lista. Diga a pergunta ou a ideia central do texto, sem inventar nada. Sem ele, vale o começo do texto.'),
             'body' => $schema->string()->description('Texto em Markdown, sem o título. Obrigatório ao criar. Converta a marcação do WhatsApp (*negrito* vira **negrito**), ponha o versículo de abertura em citação (>), use ## só em textos longos e escreva as referências como "Jeremias 23.1" ou "Salmo 105.15": elas viram links que abrem o texto bíblico. Mantenha as palavras da pessoa.'),
             'comments_open' => $schema->boolean()->description('Aceita comentários (padrão: true).'),
             'published' => $schema->boolean()->description('true publica; false volta a rascunho.'),
@@ -54,7 +55,7 @@ class SaveReflectionTool extends EbdTool
         $this->keepCurrentValues($request, $reflection === null
             ? ['comments_open' => true, 'published' => false]
             : [
-                ...$reflection->only(['title', 'bible_reference', 'body', 'comments_open']),
+                ...$reflection->only(['title', 'bible_reference', 'summary', 'body', 'comments_open']),
                 'published' => $reflection->published_at !== null,
             ]);
 

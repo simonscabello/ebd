@@ -23,6 +23,7 @@ type Reflection = {
     slug: string;
     title: string;
     bible_reference: string | null;
+    summary: string | null;
     body: string;
     comments_open: boolean;
     published: boolean;
@@ -49,6 +50,7 @@ export default function ReflectionForm({
     const form = useForm({
         title: reflection?.title ?? '',
         bible_reference: reflection?.bible_reference ?? '',
+        summary: reflection?.summary ?? '',
         body: reflection?.body ?? '',
         comments_open: reflection?.comments_open ?? true,
     });
@@ -165,6 +167,21 @@ export default function ReflectionForm({
                                 form.setData('bible_reference', e.target.value)
                             }
                             maxLength={150}
+                        />
+                    </Field>
+                    <Field
+                        label="Resumo (opcional)"
+                        htmlFor="summary"
+                        error={form.errors.summary}
+                        hint="Uma ou duas frases para a prévia do link, o Google e a lista. Vazio, usa o começo do texto."
+                    >
+                        <Input
+                            id="summary"
+                            value={form.data.summary}
+                            onChange={(e) =>
+                                form.setData('summary', e.target.value)
+                            }
+                            maxLength={200}
                         />
                     </Field>
                     <div onPaste={pasteFromWhatsapp}>

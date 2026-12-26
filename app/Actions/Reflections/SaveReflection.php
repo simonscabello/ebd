@@ -12,12 +12,13 @@ class SaveReflection
     public const RULES = [
         'title' => ['required', 'string', 'max:150'],
         'bible_reference' => ['nullable', 'string', 'max:150'],
+        'summary' => ['nullable', 'string', 'max:200'],
         'body' => ['required', 'string', 'max:50000'],
         'comments_open' => ['required', 'boolean'],
         'published' => ['required', 'boolean'],
     ];
 
-    public const ATTRIBUTES = ['title' => 'título', 'bible_reference' => 'texto-base', 'body' => 'texto'];
+    public const ATTRIBUTES = ['title' => 'título', 'bible_reference' => 'texto-base', 'summary' => 'resumo', 'body' => 'texto'];
 
     /** @param  array<string, mixed>  $data  validado com RULES */
     public function handle(Reflection $reflection, array $data): Reflection

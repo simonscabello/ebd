@@ -58,7 +58,7 @@ class ReflectionTest extends TestCase
 
         $this->get('/reflexoes/nao-toque-no-ungido-do-senhor')
             ->assertOk()
-            ->assertSee('<meta property="og:title" content="Não toque no ungido do Senhor? · Didaché">', false)
+            ->assertSee('<meta property="og:title" content="Não toque no ungido do Senhor?">', false)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('site/reflection')
                 ->where('reflection.author', 'Autor')
@@ -189,6 +189,35 @@ class ReflectionTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())->delete("/dono/reflexoes/{$reflection->id}");
         Storage::disk('local')->assertMissing($reflection->cover_path);
+    }
+
+    public function test_link_preview_and_search_engines_get_the_summary_and_the_article(): void
+    {
+        $reflection = Reflection::factory()->create([
+            'title' => 'Fim </script> de "tudo"',
+            'body' => "> Citação de abertura\n>\n> Jeremias 23.1\n\nComeço do **texto**.",
+        ]);
+        $draft = Reflection::factory()->draft()->create();
+        $url = "/reflexoes/{$reflection->slug}";
+
+        // Sem resumo, a descrição pula a citação de abertura.
+        $html = (string) $this->get($url)
+            ->assertSee('<meta property="og:description" content="Começo do texto.">', false)
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->getContent();
+
+        $this->assertSame(1, preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $html, $match));
+        $this->assertSame('Fim </script> de "tudo"', json_decode($match[1], true)['headline']);
+
+        $reflection->update(['summary' => 'O resumo escrito.']);
+        $this->get($url)->assertSee('<meta property="og:description" content="O resumo escrito.">', false);
+
+        $this->assertSame('Só citação', Reflection::factory()->make(['body' => '> Só citação'])->excerpt());
+
+        $this->get('/sitemap.xml')->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee(url($url), false)
+            ->assertDontSee($draft->slug);
     }
 
     public function test_closed_comments_are_refused(): void

@@ -44,6 +44,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('apoie', [SiteController::class, 'support'])->name('support');
 
 // Reflexões: o blog público do dono. Curtir e comentar não exigem conta.
+Route::get('sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('reflexoes', [ReflectionController::class, 'index'])->name('reflections.index');
 Route::get('reflexoes/{reflection:slug}', [ReflectionController::class, 'show'])->name('reflections.show');
 Route::get('reflexoes/{reflection:slug}/capa', [ReflectionCoverController::class, 'show'])
