@@ -2,13 +2,15 @@ import { Link, usePage } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 import { index as churchesIndex } from '@/routes/owner/churches';
 import { index as libraryIndex } from '@/routes/owner/library';
+import { index as reflectionsIndex } from '@/routes/owner/reflections';
 
-/** Abas da área do dono: as igrejas e a biblioteca oficial. */
+/** Abas da área do dono: as igrejas, a biblioteca oficial e as reflexões. */
 export function OwnerTabs() {
     const { url } = usePage();
     const tabs = [
         { title: 'Igrejas', href: churchesIndex.url() },
         { title: 'Biblioteca oficial', href: libraryIndex.url() },
+        { title: 'Reflexões', href: reflectionsIndex.url() },
     ];
 
     return (

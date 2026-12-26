@@ -9,6 +9,7 @@ import {
     LayoutDashboard,
     LogIn,
     LogOut,
+    PenLine,
     Smartphone,
     UserRound,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ import {
     support,
 } from '@/routes';
 import { dashboard } from '@/routes/admin';
+import { index as reflections } from '@/routes/reflections';
 import { UserAvatar } from '@/components/user-avatar';
 
 export type NavLinkItem = {
@@ -219,6 +221,11 @@ export function UserMenu({ inAdmin = false }: { inAdmin?: boolean }) {
                 <DropdownMenuItem asChild>
                     <Link href={account()} className="w-full">
                         <UserRound /> Perfil
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href={reflections()} className="w-full">
+                        <PenLine /> Reflexões
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

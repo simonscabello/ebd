@@ -1,0 +1,157 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\BibleBook;
+use App\Models\Church;
+use App\Models\PushSubscription;
+use App\Models\Reflection;
+use App\Models\User;
+use App\Support\Push\PushSender;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\FakeBible;
+use Tests\Support\FakePushSender;
+use Tests\TestCase;
+
+class ReflectionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const DATA = [
+        'title' => 'Não toque no ungido do Senhor?',
+        'bible_reference' => 'Jeremias 23.1-4',
+        'body' => "**O rebanho** pertence ao Senhor.\n\nVeja 1 Samuel 24.9-15. <script>alert(1)</script>",
+        'comments_open' => true,
+        'published' => true,
+    ];
+
+    public function test_only_the_owner_manages_reflections(): void
+    {
+        $reflection = Reflection::factory()->create();
+        $churchAdmin = User::factory()->create();
+        Church::factory()->create()->admins()->attach($churchAdmin);
+
+        $this->get('/dono/reflexoes')->assertRedirect(route('login'));
+        $this->actingAs($churchAdmin)->get('/dono/reflexoes')->assertForbidden();
+        $this->actingAs($churchAdmin)->post('/dono/reflexoes', self::DATA)->assertForbidden();
+        $this->actingAs($churchAdmin)->delete("/dono/reflexoes/{$reflection->id}")->assertForbidden();
+    }
+
+    public function test_the_owner_publishes_and_visitors_read_without_an_account(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(['name' => 'Autor']))
+            ->post('/dono/reflexoes', self::DATA)
+            ->assertSessionHasNoErrors();
+        auth()->logout();
+
+        $this->get('/reflexoes')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('site/reflections')
+            ->where('reflections.0.slug', 'nao-toque-no-ungido-do-senhor'));
+
+        $this->get('/reflexoes/nao-toque-no-ungido-do-senhor')
+            ->assertOk()
+            ->assertSee('<meta property="og:title" content="Não toque no ungido do Senhor? · Didaché">', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('site/reflection')
+                ->where('reflection.author', 'Autor')
+                ->where('canManage', false)
+                ->where('reflection.html', fn (string $html) => str_contains($html, '<strong>O rebanho</strong>')
+                    && str_contains($html, 'data-bible="1Samuel 24.9-15"')
+                    && ! str_contains($html, '<script>')));
+    }
+
+    public function test_drafts_are_hidden_and_the_link_is_kept_after_publishing(): void
+    {
+        $owner = User::factory()->admin()->create();
+        $draft = Reflection::factory()->draft()->create(['title' => 'Um', 'slug' => 'um']);
+        Reflection::factory()->create(['slug' => 'dois']);
+
+        $this->get('/reflexoes/um')->assertNotFound();
+        $this->post('/reflexoes/um/curtida')->assertNotFound();
+        $this->post('/reflexoes/um/comentarios', ['name' => 'Ana', 'body' => 'Oi'])->assertNotFound();
+        $this->get('/reflexoes')->assertInertia(fn (Assert $page) => $page->has('reflections', 1));
+
+        $this->actingAs($owner)->get('/reflexoes/um')->assertOk();
+
+        // Título repetido ganha número; depois de publicada, o endereço fica.
+        $this->put("/dono/reflexoes/{$draft->id}", [...self::DATA, 'title' => 'Dois'])->assertSessionHasNoErrors();
+        $this->assertSame('dois-2', $draft->refresh()->slug);
+        $publishedAt = $draft->published_at;
+
+        $this->travel(1)->days();
+        $this->put("/dono/reflexoes/{$draft->id}", [...self::DATA, 'title' => 'Outro título']);
+        $this->assertSame('dois-2', $draft->refresh()->slug);
+        $this->assertEquals($publishedAt, $draft->published_at);
+    }
+
+    public function test_a_browser_likes_once_and_can_undo(): void
+    {
+        $reflection = Reflection::factory()->create();
+        $url = "/reflexoes/{$reflection->slug}";
+
+        $this->post("{$url}/curtida")->assertRedirect()->assertCookie('reflexoes_visitante');
+        $this->assertSame(1, $reflection->likes()->count());
+
+        $visitor = (string) Str::uuid();
+        $this->withCookie('reflexoes_visitante', $visitor)->post("{$url}/curtida");
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('likes', 2)->where('liked', true));
+
+        $this->post("{$url}/curtida");
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('likes', 1)->where('liked', false));
+    }
+
+    public function test_a_comment_waits_for_approval_and_notifies_only_the_owner(): void
+    {
+        $this->app->instance(PushSender::class, $push = new FakePushSender);
+        $owner = User::factory()->admin()->create();
+        PushSubscription::factory()->for($owner)->create();
+        PushSubscription::factory()->for(User::factory())->create();
+        $reflection = Reflection::factory()->create();
+        $url = "/reflexoes/{$reflection->slug}";
+
+        $this->post("{$url}/comentarios", ['name' => '', 'body' => ''])->assertSessionHasErrors(['name', 'body']);
+        $this->post("{$url}/comentarios", ['name' => 'Ana', 'body' => 'Muito bom', 'approved_at' => now()])->assertSessionHasNoErrors();
+
+        $this->assertCount(1, $push->sent);
+        $this->assertSame($owner->id, $push->sent[0]['user_id']);
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->has('comments', 0));
+
+        $comment = $reflection->comments()->sole();
+        $this->post("/dono/comentarios/{$comment->id}/aprovar")->assertRedirect(route('login'));
+
+        $this->actingAs($owner)->get('/dono/reflexoes')->assertInertia(fn (Assert $page) => $page->where('pending.0.name', 'Ana'));
+        $this->post("/dono/comentarios/{$comment->id}/aprovar");
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('comments.0.body', 'Muito bom'));
+
+        $this->delete("/dono/comentarios/{$comment->id}");
+        $this->assertSame(0, $reflection->comments()->count());
+    }
+
+    public function test_closed_comments_are_refused(): void
+    {
+        $reflection = Reflection::factory()->create(['comments_open' => false]);
+
+        $this->post("/reflexoes/{$reflection->slug}/comentarios", ['name' => 'Ana', 'body' => 'Oi'])->assertForbidden();
+    }
+
+    public function test_the_bible_text_follows_the_license_and_the_references_of_the_reflection(): void
+    {
+        FakeBible::seed([BibleBook::Jeremiah->value => [23 => 40]]);
+        $church = Church::primaryOrCreate();
+        $church->update(['shows_bible_text' => true]);
+        $reflection = Reflection::factory()->create(['bible_reference' => 'Jeremias 23.1-4']);
+        $ask = fn (string $ref) => $this->getJson('/biblia?'.http_build_query(['ref' => $ref, 'reflexao' => $reflection->slug]));
+
+        $ask('Jeremias 23.1-4')->assertJsonCount(4, 'passages.0.passage.verses');
+        $ask('Jeremias 23.1-40')->assertJsonPath('passages.0.passage', null);
+
+        $church->update(['shows_bible_text' => false]);
+        $ask('Jeremias 23.1-4')->assertJsonPath('passages.0.passage', null);
+
+        $church->update(['shows_bible_text' => true]);
+        $reflection->forceFill(['published_at' => null])->save();
+        $ask('Jeremias 23.1-4')->assertJsonPath('passages.0.passage', null);
+    }
+}

@@ -19,6 +19,7 @@ use App\Http\Controllers\Owner;
 use App\Http\Controllers\PodcastController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReadingCheckinController;
+use App\Http\Controllers\ReflectionController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StudyQuestionController;
 use App\Models\Classroom;
@@ -40,6 +41,16 @@ Route::get('/', HomeController::class)->name('home');
 
 // "Apoie a Didaché": ofertas voluntárias via Pix.
 Route::get('apoie', [SiteController::class, 'support'])->name('support');
+
+// Reflexões: o blog público do dono. Curtir e comentar não exigem conta.
+Route::get('reflexoes', [ReflectionController::class, 'index'])->name('reflections.index');
+Route::get('reflexoes/{reflection:slug}', [ReflectionController::class, 'show'])->name('reflections.show');
+Route::post('reflexoes/{reflection:slug}/curtida', [ReflectionController::class, 'like'])
+    ->middleware('throttle:engagement')
+    ->name('reflections.like');
+Route::post('reflexoes/{reflection:slug}/comentarios', [ReflectionController::class, 'comment'])
+    ->middleware('throttle:public-comments')
+    ->name('reflections.comments.store');
 
 Route::get('licoes/{lesson:slug}', [LessonController::class, 'show'])->name('lessons.show');
 
@@ -150,6 +161,13 @@ Route::middleware(['auth', 'can:own-platform'])
         Route::get('igrejas', [Owner\ChurchController::class, 'index'])->name('churches.index');
         Route::get('biblioteca', [Owner\LibraryController::class, 'index'])->name('library.index');
         Route::put('igrejas/{church}', [Owner\ChurchController::class, 'update'])->name('churches.update');
+
+        Route::resource('reflexoes', Owner\ReflectionController::class)
+            ->parameters(['reflexoes' => 'reflection'])
+            ->names('reflections')
+            ->except(['show']);
+        Route::post('comentarios/{comment}/aprovar', [Owner\ReflectionController::class, 'approve'])->name('reflection-comments.approve');
+        Route::delete('comentarios/{comment}', [Owner\ReflectionController::class, 'destroyComment'])->name('reflection-comments.destroy');
     });
 
 Route::middleware(['auth', 'can:access-admin'])
