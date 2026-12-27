@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Lessons\PublishVacationLessons;
 use App\Actions\Meetings\SyncUpcomingMeeting;
 use App\Models\AuditLog;
 use App\Models\Classroom;
@@ -38,6 +39,10 @@ foreach ([
         ->onOneServer()
         ->withoutOverlapping();
 }
+
+// Lição das férias (lessons.vacation_from): vai ao ar às 8h da igreja, no dia dela.
+Schedule::call(fn () => app(PublishVacationLessons::class)->handle())
+    ->name('ebd:publish-vacation-lessons')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();
 
 // Limpeza: histórico de ações dos agentes com mais de um ano e tokens OAuth vencidos ou revogados.
 Schedule::command('model:prune', ['--model' => [AuditLog::class]])->dailyAt('03:30')->timezone($timezone)->onOneServer();

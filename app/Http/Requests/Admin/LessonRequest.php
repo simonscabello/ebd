@@ -53,6 +53,7 @@ class LessonRequest extends FormRequest
                     ->ignore($lesson?->id)
                     ->when(! $this->filled('series_id'), fn ($rule) => $rule->whereNull('id')),
             ],
+            'vacation_from' => ['nullable', 'date_format:Y-m-d'],
             // A data vem da agenda (encontros). Na criação, pode-se já escolher o domingo.
             'author_ids' => ['nullable', 'array', 'max:10'],
             'author_ids.*' => ['integer', Rule::in($this->eligibleAuthorIds($classroom))],
@@ -67,6 +68,7 @@ class LessonRequest extends FormRequest
         return [
             ...$this->lessonAttributes($this->classroom()),
             'classroom_id' => 'classe',
+            'vacation_from' => 'dia das férias',
             'author_ids.*' => 'autor',
         ];
     }

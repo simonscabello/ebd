@@ -3,6 +3,7 @@
 namespace App\Actions\Notifications;
 
 use App\Models\Lesson;
+use App\Support\ChurchCalendar;
 use App\Support\Push\PushMessage;
 use App\Support\Push\PushSender;
 
@@ -32,7 +33,11 @@ final class NotifyLessonPublished
             ?? ($lesson->bible_reference ? "Texto base: {$lesson->bible_reference}" : 'Já está disponível para estudo.');
 
         return $this->sender->send($recipients->flatMap->pushSubscriptions->values(), new PushMessage(
-            title: $lesson->number ? "Nova lição · Lição {$lesson->number}" : 'Nova lição',
+            title: match (true) {
+                $lesson->vacation_from !== null && $lesson->classroom->program?->isOnVacation(ChurchCalendar::today()) => 'Para ler nas férias',
+                (int) $lesson->number > 0 => "Nova lição · Lição {$lesson->number}",
+                default => 'Nova lição',
+            },
             body: PushMessage::excerpt($lesson->title, 120)."\n".$details,
             url: route('lessons.show', $lesson->slug),
             tag: "lesson:{$lesson->id}",

@@ -340,7 +340,8 @@ function DayList({
                             </span>
                             <span className="min-w-0 flex-1">
                                 <span className="block text-xs font-medium text-primary">
-                                    {day.label} · aula
+                                    {day.label}
+                                    {week.meeting && ' · aula'}
                                 </span>
                                 <span className="block truncate font-serif text-lg font-semibold">
                                     {lesson.display_title}
