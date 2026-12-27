@@ -14,7 +14,7 @@ import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { BlockSheet } from '@/components/week/block-sheet';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
-import { meetingDay } from '@/lib/dates';
+import { daysBetween, meetingDay, shortDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { myWeek } from '@/routes';
 import type {
@@ -313,6 +313,7 @@ function DayList({
                             {day.blocks.length > 0 && !day.is_meeting_day && (
                                 <DayBlocks
                                     day={day}
+                                    today={week.today}
                                     onOpen={(block) =>
                                         setBlock({
                                             block,
@@ -350,6 +351,7 @@ function DayList({
                         {day.blocks.length > 0 && (
                             <DayBlocks
                                 day={day}
+                                today={week.today}
                                 onOpen={(block) =>
                                     setBlock({ block, label: blockLabel(day) })
                                 }
@@ -402,10 +404,12 @@ function blockLabel(day: StudyWeekDay): string {
  */
 function DayBlocks({
     day,
+    today,
     onOpen,
     className,
 }: {
     day: StudyWeekDay;
+    today: string;
     onOpen: (block: LessonBlock) => void;
     className?: string;
 }) {
@@ -430,7 +434,7 @@ function DayBlocks({
                         </span>
                         {day.is_future ? (
                             <span className="shrink-0 text-xs font-medium">
-                                chega {arrives(day)}
+                                chega {arrives(day, today)}
                             </span>
                         ) : (
                             <ChevronRight className="size-4 shrink-0" />
@@ -442,8 +446,10 @@ function DayBlocks({
     );
 }
 
-/** "na quarta", "no sábado": quando o conteúdo do dia chega. */
-function arrives(day: StudyWeekDay): string {
+/** Quando o conteúdo do dia chega: "na quarta", "no sábado"; mais longe (férias), "em 01/02". */
+function arrives(day: StudyWeekDay, today: string): string {
+    if (daysBetween(today, day.date) > 7) return `em ${shortDate(day.date)}`;
+
     const name = day.label.split('-')[0].toLowerCase();
 
     return day.weekday >= 6 ? `no ${name}` : `na ${name}`;
