@@ -28,6 +28,17 @@ export function longDate(date: string): string {
     return format(date, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
+/** O dia da aula: "domingo" na semana dela; mais longe (férias), "7 de fevereiro". */
+export function meetingDay(meeting: {
+    day: string;
+    days_until: number;
+    held_on: string;
+}): string {
+    return meeting.days_until <= 7
+        ? meeting.day
+        : format(meeting.held_on, { day: 'numeric', month: 'long' });
+}
+
 /** "27/09" */
 export function shortDate(date: string): string {
     return format(date, { day: '2-digit', month: '2-digit' });
