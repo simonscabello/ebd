@@ -53,6 +53,7 @@ use Illuminate\Support\Carbon;
  * @property bool $cover_cutout
  * @property Carbon|null $cover_updated_at
  * @property int|null $source_lesson_id lição do estudo oficial de onde veio a cópia
+ * @property Carbon|null $vacation_from lição das férias: o dia em que vira o destaque do Início
  * @property Carbon|null $studied_at quando a classe concluiu a lição (AdvanceLesson)
  * @property-read Classroom $classroom
  * @property-read Series|null $series
@@ -66,6 +67,7 @@ use Illuminate\Support\Carbon;
     'goal',
     'content',
     'visibility',
+    'vacation_from',
 ])]
 #[Hidden(['search_vector', 'blocks_text', 'audio_disk', 'audio_path', 'audio_source_hash', 'audio_error', 'cover_disk', 'cover_path'])]
 class Lesson extends Model
@@ -109,6 +111,7 @@ class Lesson extends Model
             'cover_cutout' => 'boolean',
             'cover_updated_at' => 'datetime',
             'studied_at' => 'datetime',
+            'vacation_from' => 'date',
         ];
     }
 

@@ -64,6 +64,7 @@ type EditableLesson = {
     goal: string | null;
     content: string | null;
     visibility: 'public' | 'members';
+    vacation_from: string | null;
     status: LessonStatus;
     status_label: string;
     slug_locked: boolean;
@@ -255,6 +256,7 @@ export default function EditLesson({
                             visibilities={visibilities}
                             authors={authors}
                             slugLocked={lesson.slug_locked}
+                            vacation={lesson.classroom.vacation}
                             initial={{
                                 classroom_id: lesson.classroom.id,
                                 series_id: lesson.series_id,
@@ -267,6 +269,7 @@ export default function EditLesson({
                                 summary: lesson.summary ?? '',
                                 content: lesson.content ?? '',
                                 visibility: lesson.visibility,
+                                vacation_from: lesson.vacation_from ?? '',
                                 author_ids: lesson.author_ids,
                             }}
                         />

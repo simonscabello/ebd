@@ -51,6 +51,7 @@ export default function CreateLesson({
                         content:
                             '## I. \n\n### 1. \n\n## II. \n\n## III. \n\n## Conclusão\n\n',
                         visibility: 'public',
+                        vacation_from: '',
                         author_ids: [],
                     }}
                 />

@@ -21,10 +21,14 @@ import { Button } from '@/components/ui/button';
 import { DailyBlocks } from '@/components/week/daily-blocks';
 import { WeekSummary } from '@/components/week/week-summary';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
-import { meetingDay } from '@/lib/dates';
+import { longDate, meetingDay } from '@/lib/dates';
 import { cn, plural } from '@/lib/utils';
 import { home, library, login, myProgress, myWeek } from '@/routes';
 import { show } from '@/routes/lessons';
+import {
+    index as reflectionsIndex,
+    show as showReflection,
+} from '@/routes/reflections';
 import type {
     ClassMeeting,
     Classroom,
@@ -53,6 +57,13 @@ type LessonSeries = {
     }[];
 };
 
+type ReflectionItem = {
+    slug: string;
+    title: string;
+    excerpt: string;
+    cover_url: string | null;
+};
+
 type Props = {
     greeting: string;
     today: { date: string; weekday: number; label: string };
@@ -69,6 +80,14 @@ type Props = {
     preparing: boolean;
     cancelledBefore: ClassMeeting[];
     series: LessonSeries | null;
+    /** Nas férias, com uma lição das férias no lugar da atual (que espera a volta). */
+    vacation: {
+        week: number;
+        weeks: number;
+        next: { title: string; url: string } | null;
+    } | null;
+    /** Só nas férias e só na igreja do dono do site. */
+    reflections: ReflectionItem[];
     /** Só sem lição atual: as últimas estudadas. */
     recentLessons: Lesson[];
 };
@@ -86,6 +105,8 @@ export default function Home({
     preparing,
     cancelledBefore,
     series,
+    vacation,
+    reflections,
     recentLessons,
 }: Props) {
     const { auth } = usePage().props;
@@ -164,8 +185,11 @@ export default function Home({
                         classroom={classroom}
                         meeting={meeting}
                         meetingIndex={meetingIndex}
+                        vacation={vacation}
                         wide={wide}
-                    />
+                    >
+                        <Reflections items={reflections} />
+                    </CurrentLesson>
                 ) : preparing && meeting ? (
                     <EmptyState
                         icon={<Hourglass />}
@@ -281,7 +305,9 @@ function CurrentLesson({
     classroom,
     meeting,
     meetingIndex,
+    vacation,
     wide,
+    children,
 }: {
     lesson: Lesson;
     series: LessonSeries | null;
@@ -289,14 +315,18 @@ function CurrentLesson({
     classroom: Classroom | null;
     meeting: ClassMeeting | null;
     meetingIndex: number;
+    vacation: Props['vacation'];
     wide: boolean;
+    children?: ReactNode;
 }) {
     const checkin = useReadingCheckin(lesson.slug);
     // O dia aberto no leitor; o dia em si vem sempre das props (marcar recarrega).
     const [openWeekday, setOpenWeekday] = useState<number | null>(null);
     const days = week?.days ?? [];
     const lessonUrl = show.url(lesson.slug);
-    const until = week?.meeting ? meetingDay(week.meeting) : 'a aula';
+    const until = week?.meeting
+        ? meetingDay(week.meeting)
+        : (days.find((d) => d.is_meeting_day)?.label.toLowerCase() ?? 'a aula');
     const blocks = week?.todayBlocks ?? [];
     const todayDay = days.find((d) => d.is_today);
     const today =
@@ -359,13 +389,28 @@ function CurrentLesson({
                 <div className="space-y-4">
                     <LessonHero
                         lesson={lesson}
-                        series={series}
-                        when={when(meeting, meetingIndex)}
-                        continues={meetingIndex > 1}
+                        series={
+                            vacation
+                                ? {
+                                      title: 'Nas férias',
+                                      index: vacation.week,
+                                      total: vacation.weeks,
+                                      number: vacation.week,
+                                      of: vacation.weeks,
+                                      unit: 'Semana',
+                                  }
+                                : series
+                        }
+                        when={vacation ? null : when(meeting, meetingIndex)}
+                        continues={!vacation && meetingIndex > 1}
                     >
                         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                             <Button asChild size="lg" className="sm:flex-none">
-                                <Link href={lessonUrl}>Estudar a lição</Link>
+                                <Link href={lessonUrl}>
+                                    {vacation
+                                        ? 'Ler a lição'
+                                        : 'Estudar a lição'}
+                                </Link>
                             </Button>
                             <div
                                 className={cn(
@@ -400,9 +445,30 @@ function CurrentLesson({
                         />
                     )}
 
+                    {children}
+
                     {/* O conteúdo do dia fica na coluna principal: na lateral, ela ficava comprida demais. */}
                     {blocks.length > 0 && (
                         <DailyBlocks blocks={blocks} className="pt-4" />
+                    )}
+
+                    {vacation?.next && (
+                        <Link
+                            href={vacation.next.url}
+                            className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/50"
+                        >
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-xs text-muted-foreground">
+                                    Na volta
+                                    {meeting &&
+                                        `, ${longDate(meeting.held_on)}`}
+                                </span>
+                                <span className="block truncate font-medium">
+                                    {vacation.next.title}
+                                </span>
+                            </span>
+                            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                        </Link>
                     )}
                 </div>
 
@@ -443,6 +509,61 @@ function CurrentLesson({
                 )}
             </div>
         </>
+    );
+}
+
+/** Nas férias: as últimas reflexões, para quem quiser ler mais. */
+function Reflections({ items }: { items: ReflectionItem[] }) {
+    if (items.length === 0) {
+        return null;
+    }
+
+    return (
+        <section aria-labelledby="reflexoes" className="pt-4">
+            <div className="mb-2 flex items-baseline justify-between">
+                <h2
+                    id="reflexoes"
+                    className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                >
+                    Reflexões
+                </h2>
+                <Link
+                    href={reflectionsIndex()}
+                    className="text-sm font-medium text-primary"
+                >
+                    Ver todas
+                </Link>
+            </div>
+            <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                {items.map((item) => (
+                    <li key={item.slug}>
+                        <Link
+                            href={showReflection(item.slug)}
+                            className="flex items-center gap-4 p-3 transition-colors hover:bg-muted/50"
+                        >
+                            {item.cover_url && (
+                                <img
+                                    src={item.cover_url}
+                                    alt=""
+                                    width={1200}
+                                    height={630}
+                                    loading="lazy"
+                                    className="h-auto w-28 shrink-0 rounded-lg sm:w-36"
+                                />
+                            )}
+                            <span className="min-w-0 flex-1">
+                                <span className="line-clamp-2 font-serif text-lg leading-snug font-semibold">
+                                    {item.title}
+                                </span>
+                                <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                                    {item.excerpt}
+                                </span>
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
 

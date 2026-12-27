@@ -155,6 +155,7 @@ class LessonController extends Controller
                 'goal' => $lesson->goal,
                 'content' => $lesson->content,
                 'visibility' => $lesson->visibility->value,
+                'vacation_from' => $lesson->vacation_from?->toDateString(),
                 'status' => $lesson->status->value,
                 'status_label' => $lesson->status->label(),
                 'slug_locked' => $lesson->status !== LessonStatus::Draft,

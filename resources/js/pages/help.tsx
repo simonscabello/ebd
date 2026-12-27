@@ -228,7 +228,10 @@ function ForTeachers() {
                 Use <strong>Sem EBD</strong>. A lição não terminou? Use{' '}
                 <strong>Repetir a lição no próximo</strong>. Recesso? A
                 administração marca as férias em <strong>Programas</strong>, e a
-                lição fica para a volta.
+                lição fica para a volta. Para a classe não ficar sem nada,
+                marque em outras lições o dia em{' '}
+                <strong>Lição das férias</strong>: uma por semana vira o
+                destaque do Início.
             </Topic>
             <Topic icon={<CalendarCheck />} title="Chamada">
                 A chamada abre no dia do domingo. Toque no nome de quem está

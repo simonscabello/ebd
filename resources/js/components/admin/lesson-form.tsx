@@ -10,9 +10,10 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
+import { shortDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { store, update } from '@/routes/admin/lessons';
-import type { Classroom, Option, Series } from '@/types';
+import type { Classroom, Option, Series, Vacation } from '@/types';
 
 export type LessonFormData = {
     classroom_id: number | null;
@@ -26,6 +27,8 @@ export type LessonFormData = {
     summary: string;
     content: string;
     visibility: 'public' | 'members';
+    /** Lição das férias: o dia em que vira o destaque do Início. */
+    vacation_from: string;
     author_ids: number[];
 };
 
@@ -37,6 +40,8 @@ type Props = {
     visibilities: Option[];
     authors?: { id: number; name: string }[];
     slugLocked?: boolean;
+    /** Férias marcadas no programa da classe: só com elas o campo aparece. */
+    vacation?: Vacation | null;
 };
 
 /**
@@ -50,6 +55,7 @@ export function LessonForm({
     visibilities,
     authors,
     slugLocked = false,
+    vacation,
 }: Props) {
     const editing = lessonId !== undefined;
     const form = useForm<LessonFormData>(initial);
@@ -74,6 +80,7 @@ export function LessonForm({
             } else {
                 delete payload.slug;
                 delete payload.author_ids;
+                delete payload.vacation_from;
             }
 
             return payload;
@@ -320,6 +327,25 @@ export function LessonForm({
                     ))}
                 </div>
             </fieldset>
+
+            {editing && vacation && (
+                <Field
+                    label="Lição das férias a partir de"
+                    htmlFor="vacation_from"
+                    error={errors.vacation_from}
+                    hint={`Opcional. Um dia entre ${shortDate(vacation.starts_on)} e ${shortDate(vacation.ends_on)}: ela vira o destaque do Início até a próxima. O rascunho é publicado sozinho às 8h desse dia, com aviso à classe.`}
+                >
+                    <Input
+                        id="vacation_from"
+                        type="date"
+                        value={data.vacation_from}
+                        onChange={(event) =>
+                            setData('vacation_from', event.target.value)
+                        }
+                        className="w-fit"
+                    />
+                </Field>
+            )}
 
             {editing && authors && authors.length > 0 && (
                 <fieldset className="grid gap-2">
