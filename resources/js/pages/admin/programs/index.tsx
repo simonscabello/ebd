@@ -16,11 +16,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { dashboard } from '@/routes/admin';
 import { index as classroomsIndex, show } from '@/routes/admin/classrooms';
-import { store, update } from '@/routes/admin/programs';
+import { store, update, vacation } from '@/routes/admin/programs';
 import {
     destroy as removeCoordinator,
     store as addCoordinator,
 } from '@/routes/admin/programs/coordinators';
+import type { Vacation } from '@/types';
 
 type Person = { id: number; name: string; email: string | null };
 
@@ -28,6 +29,7 @@ type Program = {
     id: number;
     name: string;
     short_name: string;
+    vacation: Vacation | null;
     classrooms: {
         id: number;
         name: string;
@@ -234,6 +236,8 @@ function ProgramCard({ program }: { program: Program }) {
                 </ul>
             )}
 
+            <VacationForm program={program} />
+
             <h3 className="mt-5 text-sm font-medium">Coordenação</h3>
             {program.coordinators.length === 0 ? (
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -305,6 +309,100 @@ function ProgramCard({ program }: { program: Program }) {
                 </Button>
             </form>
         </section>
+    );
+}
+
+/** Período sem aula em todas as classes do programa. */
+function VacationForm({ program }: { program: Program }) {
+    const form = useForm({
+        starts_on: program.vacation?.starts_on ?? '',
+        ends_on: program.vacation?.ends_on ?? '',
+    });
+
+    return (
+        <>
+            <h3 className="mt-5 text-sm font-medium">Férias</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+                Nenhuma classe tem aula no período. A lição atual fica para o
+                primeiro encontro da volta.
+            </p>
+            <form
+                noValidate
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    form.put(vacation.url(program.id), {
+                        preserveScroll: true,
+                    });
+                }}
+                className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start"
+            >
+                <Field
+                    label="Primeiro dia sem aula"
+                    htmlFor={`vacation-start-${program.id}`}
+                    error={form.errors.starts_on}
+                    className="flex-1"
+                >
+                    <Input
+                        id={`vacation-start-${program.id}`}
+                        type="date"
+                        value={form.data.starts_on}
+                        onChange={(e) =>
+                            form.setData('starts_on', e.target.value)
+                        }
+                        required
+                    />
+                </Field>
+                <Field
+                    label="Último dia sem aula"
+                    htmlFor={`vacation-end-${program.id}`}
+                    error={form.errors.ends_on}
+                    className="flex-1"
+                >
+                    <Input
+                        id={`vacation-end-${program.id}`}
+                        type="date"
+                        value={form.data.ends_on}
+                        min={form.data.starts_on || undefined}
+                        onChange={(e) =>
+                            form.setData('ends_on', e.target.value)
+                        }
+                        required
+                    />
+                </Field>
+                <div className="flex gap-2 sm:mt-5.5">
+                    <Button
+                        type="submit"
+                        variant="outline"
+                        disabled={form.processing}
+                    >
+                        <Save /> Salvar férias
+                    </Button>
+                    {program.vacation && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={form.processing}
+                            onClick={() =>
+                                router.put(
+                                    vacation.url(program.id),
+                                    { starts_on: null, ends_on: null },
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () =>
+                                            form.setData({
+                                                starts_on: '',
+                                                ends_on: '',
+                                            }),
+                                    },
+                                )
+                            }
+                        >
+                            <X /> Tirar
+                        </Button>
+                    )}
+                </div>
+            </form>
+        </>
     );
 }
 

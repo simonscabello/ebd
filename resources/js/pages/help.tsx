@@ -226,7 +226,9 @@ function ForTeachers() {
                 . Lá, <strong>Planejar série</strong> cria um domingo por semana
                 e distribui as lições pela numeração da revista. Não houve aula?
                 Use <strong>Sem EBD</strong>. A lição não terminou? Use{' '}
-                <strong>Repetir a lição no próximo</strong>.
+                <strong>Repetir a lição no próximo</strong>. Recesso? A
+                administração marca as férias em <strong>Programas</strong>, e a
+                lição fica para a volta.
             </Topic>
             <Topic icon={<CalendarCheck />} title="Chamada">
                 A chamada abre no dia do domingo. Toque no nome de quem está

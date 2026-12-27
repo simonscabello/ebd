@@ -46,10 +46,10 @@ class RecordAttendanceTool extends EbdTool
         $classroom = $this->resolveClassroom($user, $request->get('classroom'));
         $reference = (string) $request->get('meeting');
 
-        // Chamada de hoje sem encontro criado ainda: cria, com a lição atual.
+        // Chamada de hoje sem encontro criado ainda: cria, com a lição atual (nas férias, não).
         $today = ChurchCalendar::using($classroom->church, fn () => ChurchCalendar::today());
 
-        if ($reference === $today->toDateString() && $today->dayOfWeekIso === $classroom->meeting_weekday->value) {
+        if ($reference === $today->toDateString() && $today->dayOfWeekIso === $classroom->meeting_weekday->value && ! $classroom->program->isOnVacation($today)) {
             $this->authorize($request, 'manageContent', $classroom);
             ClassMeeting::query()->firstOrCreate(
                 ['classroom_id' => $classroom->id, 'held_on' => $reference],

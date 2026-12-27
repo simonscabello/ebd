@@ -94,6 +94,16 @@ class McpMeetingToolsTest extends TestCase
             ->assertHasErrors(['só pode ser feita no dia do domingo']);
     }
 
+    public function test_attendance_does_not_create_a_meeting_in_the_vacation(): void
+    {
+        $this->student('Ana');
+        $this->classroom->program->update(['vacation_starts_on' => '2026-09-27', 'vacation_ends_on' => '2026-10-10']);
+
+        EbdServer::actingAs($this->teacher)->tool(RecordAttendanceTool::class, ['classroom' => 'jovens', 'meeting' => '2026-09-27', 'mode' => 'add', 'present' => ['Ana']])
+            ->assertHasErrors();
+        $this->assertSame(0, ClassMeeting::query()->count());
+    }
+
     public function test_save_meeting_adds_and_edits_keeping_omitted_fields(): void
     {
         $lesson = Lesson::factory()->for($this->classroom)->create();

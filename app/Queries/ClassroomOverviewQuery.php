@@ -156,6 +156,7 @@ class ClassroomOverviewQuery
             $book,
             $this->homeStudy->lastReadOn($classroom, array_keys($book->since)),
             $study,
+            $classroom->program,
         );
     }
 

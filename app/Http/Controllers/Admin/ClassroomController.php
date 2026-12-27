@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Classrooms\ChangeMeetingWeekday;
 use App\Actions\Classrooms\CreateClassroom;
+use App\Actions\Meetings\SyncUpcomingMeeting;
 use App\Enums\Weekday;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ClassroomRequest;
@@ -97,7 +98,7 @@ class ClassroomController extends Controller
         ]);
     }
 
-    public function update(ClassroomRequest $request, Classroom $classroom, ChangeMeetingWeekday $changeWeekday): RedirectResponse
+    public function update(ClassroomRequest $request, Classroom $classroom, ChangeMeetingWeekday $changeWeekday, SyncUpcomingMeeting $syncMeeting): RedirectResponse
     {
         $data = $request->validated();
         $weekday = isset($data['meeting_weekday']) ? Weekday::from((int) $data['meeting_weekday']) : null;
@@ -105,9 +106,15 @@ class ClassroomController extends Controller
         unset($data['meeting_weekday'], $data['program_id']);
 
         // Nome, programa e dia juntos: ou salva tudo, ou nada.
-        $moved = DB::transaction(function () use ($classroom, $data, $programId, $weekday, $changeWeekday) {
+        $moved = DB::transaction(function () use ($classroom, $data, $programId, $weekday, $changeWeekday, $syncMeeting) {
+            $previousVacationEnd = $classroom->program->currentVacation()['ends_on'] ?? null;
             $classroom->program_id = $programId;
             $classroom->update($data);
+
+            // Cada programa tem as suas férias: o próximo encontro segue as do novo.
+            if ($classroom->wasChanged('program_id')) {
+                $syncMeeting->handle($classroom, $previousVacationEnd);
+            }
 
             return $weekday !== null && $weekday !== $classroom->meeting_weekday
                 ? $changeWeekday->handle($classroom, $weekday)

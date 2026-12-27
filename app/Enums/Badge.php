@@ -84,7 +84,7 @@ enum Badge: string
      */
     public function isSurprise(): bool
     {
-        // O Natal em Lucas é sazonal: a meta aparece em /natal, não o ano todo na estante.
+        // O Natal em Lucas (dezembro de 2026) saiu do app: o selo fica só com quem já ganhou.
         return in_array($this, [self::Comeback, self::NightOwl, self::EarlyBird, self::LukeAdvent], true);
     }
 
