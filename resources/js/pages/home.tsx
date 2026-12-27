@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { DailyBlocks } from '@/components/week/daily-blocks';
 import { WeekSummary } from '@/components/week/week-summary';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
+import { meetingDay } from '@/lib/dates';
 import { cn, plural } from '@/lib/utils';
 import { home, library, login, myProgress, myWeek } from '@/routes';
 import { show } from '@/routes/lessons';
@@ -295,7 +296,7 @@ function CurrentLesson({
     const [openWeekday, setOpenWeekday] = useState<number | null>(null);
     const days = week?.days ?? [];
     const lessonUrl = show.url(lesson.slug);
-    const until = week?.meeting?.day ?? 'a aula';
+    const until = week?.meeting ? meetingDay(week.meeting) : 'a aula';
     const blocks = week?.todayBlocks ?? [];
     const todayDay = days.find((d) => d.is_today);
     const today =

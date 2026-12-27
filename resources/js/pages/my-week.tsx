@@ -14,6 +14,7 @@ import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { BlockSheet } from '@/components/week/block-sheet';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
+import { meetingDay } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { myWeek } from '@/routes';
 import type {
@@ -51,7 +52,7 @@ export default function WeekReadings({ classrooms, classroom, week }: Props) {
                             {week.meeting &&
                                 ` · ${countdown(
                                     week.meeting.days_until,
-                                    week.meeting.day,
+                                    meetingDay(week.meeting),
                                     classroom?.program_short_name ?? 'EBD',
                                 )}`}
                         </p>
