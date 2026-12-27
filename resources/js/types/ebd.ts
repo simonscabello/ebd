@@ -19,7 +19,11 @@ export type Classroom = {
     program_name?: string | null;
     /** "EBD", "Discipulado": entra nos textos ("Amanhã tem EBD!"). */
     program_short_name?: string | null;
+    /** Férias marcadas e ainda não terminadas (Y-m-d). */
+    vacation?: Vacation | null;
 };
+
+export type Vacation = { starts_on: string; ends_on: string };
 
 export type Series = {
     id: number;

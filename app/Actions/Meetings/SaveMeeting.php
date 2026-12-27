@@ -54,11 +54,18 @@ class SaveMeeting
                 $meeting->status = MeetingStatus::Planned;
             }
 
-            $meeting->save();
-
             $upcoming = $meeting->status === MeetingStatus::Planned
                 && ! $meeting->hasAttendance()
                 && $meeting->held_on->toDateString() >= ChurchCalendar::todayString();
+
+            // Sem título, a projeção levaria o encontro para a volta das férias sem avisar.
+            if ($upcoming && blank($meeting->title) && $classroom->program->isOnVacation($meeting->held_on)) {
+                throw ValidationException::withMessages([
+                    'held_on' => "{$classroom->program->short_name} de férias até ".ChurchCalendar::formatShort($classroom->program->vacation_ends_on).'. Para um encontro especial nesse período, dê um título a ele.',
+                ]);
+            }
+
+            $meeting->save();
 
             if ($upcoming && $meeting->lesson_id !== null && $meeting->lesson_id !== $classroom->current_lesson_id) {
                 $this->setCurrent->handle($classroom, Lesson::query()->findOrFail($meeting->lesson_id));

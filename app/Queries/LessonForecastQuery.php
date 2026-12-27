@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
  * próximo encontro dela e cada seguinte ocupa um encontro depois. Só conta,
  * nada é gravado: se a atual ganha mais um encontro, tudo anda uma semana.
  *
- * Semana com "sem EBD" ou evento com título fica de fora; um encontro em
+ * Férias e semana com "sem EBD" ou evento com título ficam de fora; um encontro em
  * aberto já marcado empresta a data dele (pode não ser no dia de costume).
  */
 class LessonForecastQuery
@@ -57,9 +57,14 @@ class LessonForecastQuery
         $forecast = [];
 
         foreach ($this->nextLessons->for($classroom, $current, $limit) as $lesson) {
-            // Termina: os encontros que tomam a semana são finitos.
+            // Termina: as férias e os encontros que tomam a semana são finitos.
             while (true) {
                 $day = $day->addWeek();
+
+                if ($classroom->program->isOnVacation($day)) {
+                    continue;
+                }
+
                 $week = $later->filter(fn (ClassMeeting $m) => $m->held_on->toDateString() > $day->subWeek()->toDateString()
                     && $m->held_on->toDateString() <= $day->toDateString());
 
