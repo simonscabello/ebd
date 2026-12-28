@@ -241,14 +241,6 @@ export function UserMenu({ inAdmin = false }: { inAdmin?: boolean }) {
                         <UserRound /> Perfil
                     </Link>
                 </DropdownMenuItem>
-                {/* A classe foi desativada, mas o que ela estudou continua lá. */}
-                {auth.user.is_member && !auth.user.has_active_classroom && (
-                    <DropdownMenuItem asChild>
-                        <Link href={library()} className="w-full">
-                            <BookMarked /> Lições da classe
-                        </Link>
-                    </DropdownMenuItem>
-                )}
                 <DropdownMenuItem asChild>
                     <Link href={reflections()} className="w-full">
                         <PenLine /> Reflexões
