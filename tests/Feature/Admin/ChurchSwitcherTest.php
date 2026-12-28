@@ -49,7 +49,7 @@ class ChurchSwitcherTest extends TestCase
         OfficialLibrary::church()->admins()->syncWithoutDetaching([$owner->id]);
 
         foreach ([$single, $owner] as $user) {
-            $this->actingAs($user)->get('/admin')->assertInertia(fn (Assert $page) => $page
+            $this->actingAs($user)->get('/admin/igreja')->assertInertia(fn (Assert $page) => $page
                 ->where('church.name', 'Igreja Primeira')
                 ->where('church.can_edit', true)
                 ->where('church.choices', []));

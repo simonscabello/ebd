@@ -5,17 +5,14 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\Lesson;
 use App\Models\Series;
-use App\Models\SeriesVersion;
-use App\Support\ChurchCalendar;
 use App\Support\OfficialLibrary;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Biblioteca oficial do dono: os estudos que as igrejas copiam. Por dentro é
- * a turma "Estudos oficiais", mas aqui aparece como área própria; editar as
- * lições e publicar versões continua pelas telas de sempre.
+ * Estudos do dono, abertos para qualquer pessoa. Por dentro são a turma
+ * "Estudos oficiais", mas aqui aparecem como área própria; editar as lições
+ * continua pelas telas de sempre.
  */
 class LibraryController extends Controller
 {
@@ -29,13 +26,6 @@ class LibraryController extends Controller
             ->orderBy('title')
             ->get();
 
-        $versions = SeriesVersion::query()
-            ->whereIn('series_id', $series->modelKeys())
-            ->selectRaw('series_id, max(version) as version, max(created_at) as published_at')
-            ->groupBy('series_id')
-            ->get()
-            ->keyBy('series_id');
-
         $loose = Lesson::query()
             ->where('classroom_id', $classroom->id)
             ->whereNull('series_id')
@@ -48,10 +38,6 @@ class LibraryController extends Controller
                 'id' => $item->id,
                 'title' => $item->title,
                 'description' => $item->description,
-                'latest_version' => ($version = $versions->get($item->id)) ? (int) $version->getAttribute('version') : null,
-                'published_at' => $version
-                    ? ChurchCalendar::formatShort(Carbon::parse((string) $version->getAttribute('published_at'))->timezone(ChurchCalendar::timezone()))
-                    : null,
                 'lessons' => array_values($item->lessons->map(fn (Lesson $lesson) => self::lesson($lesson))->all()),
             ])->all()),
             'loose' => array_values($loose->map(fn (Lesson $lesson) => self::lesson($lesson))->all()),

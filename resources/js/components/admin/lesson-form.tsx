@@ -42,6 +42,8 @@ type Props = {
     slugLocked?: boolean;
     /** Férias marcadas no programa da classe: só com elas o campo aparece. */
     vacation?: Vacation | null;
+    /** Estudo aberto do autor: sem classe e público. */
+    isOpenStudy?: boolean;
 };
 
 /**
@@ -56,6 +58,7 @@ export function LessonForm({
     authors,
     slugLocked = false,
     vacation,
+    isOpenStudy = false,
 }: Props) {
     const editing = lessonId !== undefined;
     const form = useForm<LessonFormData>(initial);
@@ -95,7 +98,7 @@ export function LessonForm({
 
     return (
         <form noValidate onSubmit={submit} className="space-y-6">
-            {!editing && classrooms && (
+            {!editing && !isOpenStudy && classrooms && (
                 <Field
                     label="Classe"
                     htmlFor="classroom_id"
@@ -154,7 +157,7 @@ export function LessonForm({
 
             <div className="grid gap-6 sm:grid-cols-[8rem_1fr]">
                 <Field
-                    label="Nº na revista"
+                    label="Número"
                     htmlFor="number"
                     error={errors.number}
                     hint="0 para a introdução."
@@ -280,7 +283,7 @@ export function LessonForm({
                 label="Estudo principal"
                 htmlFor="content"
                 error={errors.content}
-                hint="Siga a revista: introdução, tópicos (I, II, III…) e conclusão. Os títulos de tópico dividem o estudo em partes; veja como fica em “Prévia”. Roteiro, contexto, curiosidades e conceitos entram como blocos, mais abaixo."
+                hint="Introdução, tópicos (I, II, III…) e conclusão. Os títulos de tópico dividem o estudo em partes; veja como fica em “Prévia”. Roteiro, contexto, curiosidades e conceitos entram como blocos, mais abaixo."
             >
                 <MarkdownEditor
                     id="content"
@@ -290,43 +293,45 @@ export function LessonForm({
                 />
             </Field>
 
-            <fieldset className="grid gap-2">
-                <legend className="mb-2 text-sm font-medium">
-                    Quem pode ver a lição publicada
-                </legend>
-                <div className="grid gap-2 sm:grid-cols-2">
-                    {visibilities.map((option) => (
-                        <label
-                            key={option.value}
-                            className={cn(
-                                'flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3.5 text-sm',
-                                data.visibility === option.value &&
-                                    'border-primary ring-1 ring-primary',
-                            )}
-                        >
-                            <input
-                                type="radio"
-                                name="visibility"
-                                value={option.value}
-                                checked={data.visibility === option.value}
-                                onChange={() =>
-                                    setData(
-                                        'visibility',
-                                        option.value as LessonFormData['visibility'],
-                                    )
-                                }
-                                className="sr-only"
-                            />
-                            {option.value === 'public' ? (
-                                <Globe className="mt-0.5 size-4 text-primary" />
-                            ) : (
-                                <Lock className="mt-0.5 size-4 text-primary" />
-                            )}
-                            <span>{option.label}</span>
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
+            {(!isOpenStudy || initial.visibility === 'members') && (
+                <fieldset className="grid gap-2">
+                    <legend className="mb-2 text-sm font-medium">
+                        Quem pode ver a lição publicada
+                    </legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        {visibilities.map((option) => (
+                            <label
+                                key={option.value}
+                                className={cn(
+                                    'flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3.5 text-sm',
+                                    data.visibility === option.value &&
+                                        'border-primary ring-1 ring-primary',
+                                )}
+                            >
+                                <input
+                                    type="radio"
+                                    name="visibility"
+                                    value={option.value}
+                                    checked={data.visibility === option.value}
+                                    onChange={() =>
+                                        setData(
+                                            'visibility',
+                                            option.value as LessonFormData['visibility'],
+                                        )
+                                    }
+                                    className="sr-only"
+                                />
+                                {option.value === 'public' ? (
+                                    <Globe className="mt-0.5 size-4 text-primary" />
+                                ) : (
+                                    <Lock className="mt-0.5 size-4 text-primary" />
+                                )}
+                                <span>{option.label}</span>
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
+            )}
 
             {editing && vacation && (
                 <Field

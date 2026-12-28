@@ -20,6 +20,8 @@ type Props = {
     classroomId: number;
     readings: LessonReading[];
     weekdays: Option<number>[];
+    /** Estudo aberto do autor: não tem encontros. */
+    isOpenStudy: boolean;
 };
 
 type ReadingForm = {
@@ -34,6 +36,7 @@ export function ReadingsManager({
     classroomId,
     readings: unsorted,
     weekdays,
+    isOpenStudy,
 }: Props) {
     const confirm = useConfirm();
     const [editing, setEditing] = useState<number | null>(null);
@@ -163,12 +166,14 @@ export function ReadingsManager({
                 defaultWeek={lastWeek}
                 defaultDay={nextDay}
             />
-            <p className="text-xs text-muted-foreground">
-                Se a lição durar mais de um encontro, cada semana mostra a sua
-                sequência de leituras. Sem sequência cadastrada para a semana, o
-                app escreve uma nova sozinho (onde o “Tirar dúvida” está ligado)
-                ou repete a última.
-            </p>
+            {!isOpenStudy && (
+                <p className="text-xs text-muted-foreground">
+                    Se a lição durar mais de um encontro, cada semana mostra a
+                    sua sequência de leituras. Sem sequência cadastrada para a
+                    semana, o app escreve uma nova sozinho (onde o “Tirar
+                    dúvida” está ligado) ou repete a última.
+                </p>
+            )}
         </div>
     );
 }

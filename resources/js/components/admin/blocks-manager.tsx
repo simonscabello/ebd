@@ -26,6 +26,8 @@ type Props = {
     blocks: LessonBlock[];
     kinds: BlockKindOption[];
     weekdays: Option<number>[];
+    /** Estudo aberto do autor: não há professor, só ele e quem lê. */
+    isOpenStudy: boolean;
 };
 
 type BlockForm = {
@@ -40,7 +42,13 @@ type BlockForm = {
  * Blocos de aprofundamento: roteiro, contexto histórico, teologia,
  * curiosidades, conceitos... Cada um é do professor ou dos alunos.
  */
-export function BlocksManager({ lessonId, blocks, kinds, weekdays }: Props) {
+export function BlocksManager({
+    lessonId,
+    blocks,
+    kinds,
+    weekdays,
+    isOpenStudy,
+}: Props) {
     const confirm = useConfirm();
     const [editing, setEditing] = useState<number | null>(null);
     const ids = blocks.map((b) => b.id);
@@ -66,6 +74,7 @@ export function BlocksManager({ lessonId, blocks, kinds, weekdays }: Props) {
                                     block={block}
                                     kinds={kinds}
                                     weekdays={weekdays}
+                                    isOpenStudy={isOpenStudy}
                                     onDone={() => setEditing(null)}
                                 />
                             ) : (
@@ -82,7 +91,9 @@ export function BlocksManager({ lessonId, blocks, kinds, weekdays }: Props) {
                                             {block.audience === 'teacher' && (
                                                 <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 font-medium text-warning-foreground">
                                                     <Lock className="size-3" />{' '}
-                                                    Só professor
+                                                    {isOpenStudy
+                                                        ? 'Só você'
+                                                        : 'Só professor'}
                                                 </span>
                                             )}
                                             {block.drip_weekday_label && (
@@ -149,6 +160,7 @@ export function BlocksManager({ lessonId, blocks, kinds, weekdays }: Props) {
                 lessonId={lessonId}
                 kinds={kinds}
                 weekdays={weekdays}
+                isOpenStudy={isOpenStudy}
             />
         </div>
     );
@@ -159,12 +171,14 @@ function BlockEditor({
     block,
     kinds,
     weekdays,
+    isOpenStudy,
     onDone,
 }: {
     lessonId: number;
     block?: LessonBlock;
     kinds: BlockKindOption[];
     weekdays: Option<number>[];
+    isOpenStudy: boolean;
     onDone?: () => void;
 }) {
     const form = useForm<BlockForm>({
@@ -271,8 +285,11 @@ function BlockEditor({
                 <div className="grid grid-cols-2 gap-2">
                     {(
                         [
-                            ['student', 'Alunos'],
-                            ['teacher', 'Só professor'],
+                            ['student', isOpenStudy ? 'Todos' : 'Alunos'],
+                            [
+                                'teacher',
+                                isOpenStudy ? 'Só você' : 'Só professor',
+                            ],
                         ] as const
                     ).map(([value, label]) => (
                         <label

@@ -48,9 +48,6 @@ class OfficialLibraryAreaTest extends TestCase
         $this->actingAs($this->owner)->get('/admin/classes')
             ->assertInertia(fn (Assert $page) => $page->where('classrooms', fn ($items) => collect($items)->pluck('name')->all() === ['Jovens']));
 
-        $this->actingAs($this->owner)->get('/admin')
-            ->assertInertia(fn (Assert $page) => $page->where('classrooms', fn ($items) => collect($items)->pluck('name')->all() === ['Jovens']));
-
         $this->actingAs($this->owner)->get('/admin/licoes')
             ->assertInertia(fn (Assert $page) => $page->where('lessons.data', fn ($items) => collect($items)->pluck('title')->all() === ['Lição dos Jovens']));
 
@@ -77,11 +74,38 @@ class OfficialLibraryAreaTest extends TestCase
                 ->where('series.0.title', 'Fora de Contexto')
                 ->where('series.0.lessons.0.title', 'Lição 1 — Jeremias 29.11')
                 ->where('series.0.lessons.0.status', 'draft')
-                ->where('series.0.lessons.1.status', 'published')
-                ->where('series.0.latest_version', null));
+                ->where('series.0.lessons.1.status', 'published'));
 
-        // Editar uma lição oficial continua pelas telas de sempre.
-        $this->actingAs($this->owner)->get(route('admin.lessons.edit', $this->draft))->assertOk();
+        // Editar uma lição continua pelas telas de sempre, sem a parte de classe.
+        $this->actingAs($this->owner)->get(route('admin.lessons.edit', $this->draft))
+            ->assertInertia(fn (Assert $page) => $page->where('isOpenStudy', true));
+    }
+
+    public function test_the_management_area_of_the_owner_opens_on_the_studies(): void
+    {
+        $this->actingAs($this->owner)->get('/admin')->assertRedirect('/dono/biblioteca');
+        $this->actingAs($this->owner)->get('/dono')->assertRedirect('/dono/biblioteca');
+    }
+
+    public function test_creating_and_saving_a_study_stays_in_the_studies_area(): void
+    {
+        $library = OfficialLibrary::classroom();
+        $this->actingAs($this->owner);
+
+        foreach (['admin.lessons.create', 'admin.series.create'] as $route) {
+            $this->get(route($route, ['classe' => $library->id]))->assertInertia(fn (Assert $page) => $page->where('isOpenStudy', true));
+            $this->get(route($route, ['classe' => $this->jovens->id]))->assertInertia(fn (Assert $page) => $page->where('isOpenStudy', false));
+        }
+
+        $this->post(route('admin.series.store'), ['classroom_id' => $library->id, 'title' => 'Volume novo'])->assertRedirect('/dono/biblioteca');
+        $series = Series::query()->where('title', 'Volume novo')->sole();
+        $this->put(route('admin.series.update', $series), ['title' => 'Volume 4'])->assertRedirect('/dono/biblioteca');
+        $this->delete(route('admin.series.destroy', $series))->assertRedirect('/dono/biblioteca');
+        $this->delete(route('admin.lessons.destroy', $this->draft))->assertRedirect('/dono/biblioteca');
+
+        // A classe continua voltando para a página dela.
+        $this->post(route('admin.series.store'), ['classroom_id' => $this->jovens->id, 'title' => 'Da classe'])
+            ->assertRedirect(route('admin.classrooms.lessons', $this->jovens));
     }
 
     public function test_only_the_owner_opens_the_library_area(): void
