@@ -76,6 +76,16 @@ export type BibleVerse = { chapter: number; verse: number; text: string };
  * Texto de uma referência, quando ela foi reconhecida e o texto bíblico está
  * importado. Nulo = mostrar só a referência, como sempre.
  */
+/** O versículo-chave dentro do trecho (ver App\Support\Bible\ContextLine). */
+export type ContextLine = {
+    verse: string;
+    from: string;
+    to: string;
+    /** Versículos do trecho antes dele. */
+    before: number;
+    total: number;
+};
+
 export type BiblePassage = {
     /** Forma canônica, ex.: "Lucas 5.12-16". */
     label: string;
@@ -205,6 +215,7 @@ export type Lesson = {
     materials_count?: number;
     /** Só na página da lição. */
     bible_passage?: BiblePassage | null;
+    context_line?: ContextLine | null;
     content_html?: string | null;
     topics?: string[];
     headline?: string | null;

@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { BookOpen } from 'lucide-react';
 import { EmptyState, Page, PageHeader } from '@/components/page';
+import { typeset } from '@/lib/utils';
 import { show } from '@/routes/lessons';
 import type { StudyVolume } from '@/types/site';
 
@@ -9,11 +10,8 @@ export default function Studies({ volumes }: { volumes: StudyVolume[] }) {
     return (
         <>
             <Head title="Estudos" />
-            <Page className="pb-8">
-                <PageHeader
-                    title="Estudos"
-                    description="Versículos muito citados, lidos no contexto em que foram escritos."
-                />
+            <Page className="pb-8 md:max-w-5xl">
+                <PageHeader title="Estudos" />
 
                 {volumes.length === 0 && (
                     <EmptyState
@@ -26,17 +24,20 @@ export default function Studies({ volumes }: { volumes: StudyVolume[] }) {
                     <section
                         key={volume.slug}
                         id={volume.slug}
-                        className="mt-10 scroll-mt-20"
+                        className="mt-10 scroll-mt-20 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-14"
                     >
-                        <h2 className="font-serif text-2xl font-semibold tracking-tight">
-                            {volume.title}
-                        </h2>
-                        {volume.description && (
-                            <p className="mt-1 text-pretty text-muted-foreground">
-                                {volume.description}
-                            </p>
-                        )}
-                        <ol className="mt-4 divide-y border-y">
+                        {/* Na tela larga, acompanha a lista do volume. */}
+                        <div className="lg:sticky lg:top-24 lg:self-start">
+                            <h2 className="font-serif text-2xl font-medium tracking-tight text-balance">
+                                {typeset(volume.title)}
+                            </h2>
+                            {volume.description && (
+                                <p className="mt-2 text-pretty text-muted-foreground">
+                                    {typeset(volume.description)}
+                                </p>
+                            )}
+                        </div>
+                        <ol className="mt-4 divide-y border-y lg:mt-0">
                             {volume.lessons.map((lesson) => (
                                 <li key={lesson.slug}>
                                     <Link
@@ -48,7 +49,7 @@ export default function Studies({ volumes }: { volumes: StudyVolume[] }) {
                                         </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="block font-serif text-xl leading-snug font-semibold text-balance group-hover:text-primary">
-                                                {lesson.title}
+                                                {typeset(lesson.title)}
                                             </span>
                                             {lesson.bible_reference && (
                                                 <span className="mt-1 block text-sm font-medium text-primary">
@@ -56,8 +57,8 @@ export default function Studies({ volumes }: { volumes: StudyVolume[] }) {
                                                 </span>
                                             )}
                                             {lesson.summary && (
-                                                <span className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
-                                                    {lesson.summary}
+                                                <span className="mt-1.5 line-clamp-2 text-sm text-muted-foreground max-sm:hidden">
+                                                    {typeset(lesson.summary)}
                                                 </span>
                                             )}
                                         </span>

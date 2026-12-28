@@ -1,3 +1,13 @@
+import type { ContextLine } from '@/types';
+
+/** O versículo de exemplo do Início, dentro do trecho dele. */
+export type StudyExample = {
+    slug: string;
+    title: string;
+    key_verse: string;
+    line: ContextLine;
+};
+
 /** Uma série de estudos do autor, com as lições na ordem dela. */
 export type StudyVolume = {
     slug: string;

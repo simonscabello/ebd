@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, typeset } from '@/lib/utils';
 import type { LessonMaterial, MaterialTypeValue } from '@/types';
 
 const icons: Record<MaterialTypeValue, LucideIcon> = {
@@ -67,7 +67,7 @@ export function MaterialCard({ material }: { material: LessonMaterial }) {
                     {meta}
                 </span>
                 <span className="block leading-snug font-medium text-pretty">
-                    {material.title}
+                    {typeset(material.title)}
                 </span>
                 {material.description && (
                     <span className="mt-0.5 block text-sm text-pretty text-muted-foreground">

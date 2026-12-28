@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lesson;
 use App\Models\Reflection;
 use App\Models\Series;
+use App\Support\Bible\ContextLine;
 use App\Support\PixCode;
 use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
@@ -19,14 +20,35 @@ class SiteController extends Controller
 {
     public function home(): Response
     {
+        $volumes = self::volumes();
+
         return Inertia::render('site/home', [
-            'volumes' => self::volumes(),
+            'volumes' => $volumes,
+            'example' => self::example($volumes[0]['lessons'][0]['slug'] ?? null),
             'reflections' => ReflectionController::cards(3),
         ])->withViewData(['meta' => [
             'title' => config('brand.name').' · Estudos bíblicos e reflexões',
             'description' => 'Estudos bíblicos e reflexões de '.config('brand.author').', para ler no seu ritmo. Gratuito e sem cadastro.',
             'url' => route('home'),
         ]]);
+    }
+
+    /**
+     * O versículo de exemplo do topo: o do primeiro estudo, dentro do trecho.
+     *
+     * @return array{slug: string, title: string, key_verse: string|null, line: array{verse: string, from: string, to: string, before: int, total: int}}|null
+     */
+    private static function example(?string $slug): ?array
+    {
+        $lesson = Lesson::query()->where('slug', $slug)->first();
+        $line = ContextLine::make($lesson?->bible_reference, $lesson?->key_verse);
+
+        return $lesson === null || $line === null ? null : [
+            'slug' => $lesson->slug,
+            'title' => $lesson->title,
+            'key_verse' => $lesson->key_verse,
+            'line' => $line,
+        ];
     }
 
     public function studies(): Response
