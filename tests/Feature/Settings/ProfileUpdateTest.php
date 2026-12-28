@@ -43,6 +43,20 @@ class ProfileUpdateTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
+    public function test_saving_without_the_class_fields_keeps_what_was_stored(): void
+    {
+        $user = User::factory()->create(['phone' => '27999990000', 'birth_date' => '1990-05-10']);
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => 'Outro nome', 'email' => $user->email])
+            ->assertSessionHasNoErrors();
+
+        $user->refresh();
+        $this->assertSame('Outro nome', $user->name);
+        $this->assertSame('27999990000', $user->phone);
+        $this->assertSame('1990-05-10', $user->birth_date?->toDateString());
+    }
+
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()
     {
         $user = User::factory()->create();

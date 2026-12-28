@@ -1,13 +1,12 @@
 <?php
 
-use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\AvatarController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('conta', AccountController::class)->name('account');
+    Route::inertia('conta', 'settings/index')->name('account');
 
     Route::get('conta/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('conta/perfil', [ProfileController::class, 'update'])->name('profile.update');

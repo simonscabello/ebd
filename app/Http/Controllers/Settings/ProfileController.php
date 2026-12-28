@@ -41,10 +41,14 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill([
-            ...$request->validated(),
-            'phone' => CreateManagedStudent::normalizePhone($request->validated('phone')),
-        ]);
+        $data = $request->validated();
+
+        // Sem classe ativa o formulário não traz o WhatsApp: o que está salvo fica.
+        if (array_key_exists('phone', $data)) {
+            $data['phone'] = CreateManagedStudent::normalizePhone($data['phone']);
+        }
+
+        $request->user()->fill($data);
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

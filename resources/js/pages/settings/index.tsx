@@ -1,15 +1,6 @@
 import { brand } from '@/lib/brand';
 import { Head, usePage } from '@inertiajs/react';
-import {
-    CircleHelp,
-    Award,
-    IdCard,
-    LockKeyhole,
-    LogOut,
-    ShieldCheck,
-    Smartphone,
-    Users,
-} from 'lucide-react';
+import { IdCard, LockKeyhole, LogOut, Smartphone } from 'lucide-react';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import DeleteUser from '@/components/delete-user';
 import { AvatarPicker } from '@/components/settings/avatar-picker';
@@ -19,26 +10,15 @@ import {
     SettingsGroup,
     SettingsRow,
 } from '@/components/settings/settings-list';
-import { Badge } from '@/components/ui/badge';
-import { help, home, install, logout, myProgress } from '@/routes';
-import { dashboard } from '@/routes/admin';
+import { isStandalone } from '@/lib/pwa';
+import { install, logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 
-type Props = {
-    classrooms: {
-        id: number;
-        name: string;
-        slug: string;
-        role: 'teacher' | 'student';
-        role_label: string;
-    }[];
-};
-
 /**
- * Perfil: foto, participação nas classes, conta, segurança e aparência.
+ * Perfil: foto, conta, avisos e aparência.
  */
-export default function Account({ classrooms }: Props) {
+export default function Account() {
     const { auth } = usePage().props;
     const user = auth.user!;
 
@@ -46,7 +26,7 @@ export default function Account({ classrooms }: Props) {
         <>
             <Head title="Perfil" />
 
-            <h1 className="font-serif text-3xl font-semibold tracking-tight">
+            <h1 className="font-serif text-3xl font-medium tracking-tight">
                 Perfil
             </h1>
 
@@ -65,59 +45,6 @@ export default function Account({ classrooms }: Props) {
             </div>
 
             <div className="mt-8 space-y-8">
-                {(classrooms.length > 0 || user.can_access_admin) && (
-                    <SettingsGroup title="Minha participação">
-                        <SettingsCard>
-                            {user.is_member && (
-                                <SettingsRow
-                                    href={myProgress.url()}
-                                    icon={<Award />}
-                                    title="Meu progresso"
-                                    description="Sequência de estudo e selos"
-                                />
-                            )}
-                            {classrooms.map((classroom) => (
-                                <SettingsRow
-                                    key={classroom.id}
-                                    href={home.url({
-                                        query: { classe: classroom.slug },
-                                    })}
-                                    icon={<Users />}
-                                    title={classroom.name}
-                                    description="Sua classe"
-                                    trailing={
-                                        <Badge
-                                            variant={
-                                                classroom.role === 'teacher'
-                                                    ? 'default'
-                                                    : 'secondary'
-                                            }
-                                            className="rounded-full"
-                                        >
-                                            {classroom.role_label}
-                                        </Badge>
-                                    }
-                                />
-                            ))}
-                            {user.can_access_admin && (
-                                <SettingsRow
-                                    href={dashboard.url()}
-                                    icon={<ShieldCheck />}
-                                    title="Gestão"
-                                    description="Classes, lições e agenda"
-                                    trailing={
-                                        user.is_admin ? (
-                                            <Badge className="rounded-full">
-                                                Admin
-                                            </Badge>
-                                        ) : undefined
-                                    }
-                                />
-                            )}
-                        </SettingsCard>
-                    </SettingsGroup>
-                )}
-
                 <SettingsGroup title="Conta">
                     <SettingsCard>
                         <SettingsRow
@@ -126,11 +53,6 @@ export default function Account({ classrooms }: Props) {
                             title="Meus dados"
                             description="Nome e e-mail"
                         />
-                    </SettingsCard>
-                </SettingsGroup>
-
-                <SettingsGroup title="Segurança">
-                    <SettingsCard>
                         <SettingsRow
                             href={editSecurity.url()}
                             icon={<LockKeyhole />}
@@ -148,7 +70,10 @@ export default function Account({ classrooms }: Props) {
                     </SettingsCard>
                 </SettingsGroup>
 
-                <RemindersSettings />
+                {/* Sem classe ativa, só o dono recebe avisos (comentário nas reflexões). */}
+                {(user.is_owner || user.has_active_classroom) && (
+                    <RemindersSettings />
+                )}
 
                 <SettingsGroup
                     title="Aparência"
@@ -158,18 +83,14 @@ export default function Account({ classrooms }: Props) {
                 </SettingsGroup>
 
                 <SettingsCard>
-                    <SettingsRow
-                        href={help.url()}
-                        icon={<CircleHelp />}
-                        title="Como funciona"
-                        description="Ajuda rápida sobre o app"
-                    />
-                    <SettingsRow
-                        href={install.url()}
-                        icon={<Smartphone />}
-                        title="Instalar o app"
-                        description={`A ${brand.name} na tela inicial do celular`}
-                    />
+                    {!isStandalone() && (
+                        <SettingsRow
+                            href={install.url()}
+                            icon={<Smartphone />}
+                            title="Instalar o app"
+                            description={`A ${brand.name} na tela inicial do celular`}
+                        />
+                    )}
                     <SettingsRow
                         href={logout.url()}
                         method="post"
