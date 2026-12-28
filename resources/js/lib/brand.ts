@@ -5,4 +5,5 @@
 export const brand = {
     name: 'Didaché',
     tagline: 'Ensino bíblico em comunidade',
+    author: 'Simon Scabello',
 } as const;

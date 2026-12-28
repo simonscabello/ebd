@@ -39,6 +39,9 @@ use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 
 Route::get('/', HomeController::class)->name('home');
 
+// Os estudos do autor, abertos a qualquer pessoa.
+Route::get('estudos', [SiteController::class, 'studies'])->name('studies');
+
 // "Apoie a Didaché": ofertas voluntárias via Pix.
 Route::get('apoie', [SiteController::class, 'support'])->name('support');
 

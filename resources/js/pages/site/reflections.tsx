@@ -2,18 +2,14 @@ import { Head, Link } from '@inertiajs/react';
 import { PenLine } from 'lucide-react';
 import { EmptyState, Page, PageHeader } from '@/components/page';
 import { show } from '@/routes/reflections';
-
-type Item = {
-    slug: string;
-    title: string;
-    bible_reference: string | null;
-    excerpt: string;
-    cover_url: string | null;
-    published_on: string;
-};
+import type { ReflectionCard } from '@/types/site';
 
 /** Lista pública das reflexões, da mais nova para a mais antiga. */
-export default function Reflections({ reflections }: { reflections: Item[] }) {
+export default function Reflections({
+    reflections,
+}: {
+    reflections: ReflectionCard[];
+}) {
     return (
         <>
             <Head title="Reflexões" />

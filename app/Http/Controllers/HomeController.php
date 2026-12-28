@@ -8,7 +8,6 @@ use App\Http\Resources\ClassroomResource;
 use App\Http\Resources\LessonResource;
 use App\Models\Church;
 use App\Models\Classroom;
-use App\Models\Reflection;
 use App\Models\User;
 use App\Queries\CurrentLessonQuery;
 use App\Queries\LessonSeriesQuery;
@@ -28,7 +27,8 @@ use Inertia\Response;
  * dá para marcar ali mesmo), o progresso da semana, a sequência e o conteúdo
  * do dia. A lista completa das leituras fica em "Leituras da semana".
  * Nas férias, a lição das férias toma o lugar da atual, que espera a volta.
- * Visitante (sem login) vê o site público (SiteController::home).
+ * Visitante, e quem não tem nenhuma classe ativa, vê o site com os estudos e
+ * as reflexões (SiteController::home).
  */
 class HomeController extends Controller
 {
@@ -37,10 +37,8 @@ class HomeController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        // Quem não entrou vê o site de apresentação; aberto pelo app instalado
-        // (start_url do manifest), vai direto para o login.
         if ($user === null) {
-            return $request->query('origem') === 'app' ? redirect()->route('login') : $site->home();
+            return $site->home();
         }
 
         // Quem acabou de criar a igreja (ainda sem nenhuma turma) começa pela
@@ -53,11 +51,15 @@ class HomeController extends Controller
         $classrooms = $selector->available($user);
         $classroom = $selector->selected($classrooms, $request->query('classe'));
 
-        $current = $classroom ? $lessons->for($classroom, $user) : null;
-        $vacation = $classroom ? $vacations->for($classroom, $user) : null;
+        if ($classroom === null) {
+            return $site->home();
+        }
+
+        $current = $lessons->for($classroom, $user);
+        $vacation = $vacations->for($classroom, $user);
         $shown = $vacation['current'] ?? $current;
-        $lesson = $shown?->lesson;
-        $isMember = $classroom && $user->isMemberOf($classroom);
+        $lesson = $shown->lesson;
+        $isMember = $user->isMemberOf($classroom);
 
         $lesson?->load([
             'readings',
@@ -65,7 +67,7 @@ class HomeController extends Controller
         ]);
 
         // Com lição atual, o que já passou fica na série dela; sem lição, as últimas estudadas.
-        $recent = $classroom && $lesson === null ? $lessons->recent($classroom, $user) : collect();
+        $recent = $lesson === null ? $lessons->recent($classroom, $user) : collect();
 
         return Inertia::render('home', [
             'greeting' => ChurchCalendar::greeting(),
@@ -75,27 +77,27 @@ class HomeController extends Controller
                 'label' => ChurchCalendar::formatLong(ChurchCalendar::today()),
             ],
             'classrooms' => ClassroomResource::collection($classrooms),
-            'classroom' => $classroom ? ClassroomResource::make($classroom) : null,
+            'classroom' => ClassroomResource::make($classroom),
             'isMember' => $isMember,
             'isStudent' => $isMember && ! $user->isTeacherOf($classroom),
             'nextLesson' => $lesson ? LessonResource::make($lesson) : null,
             'week' => $isMember && $lesson ? $week->for($user, $classroom, $request, $shown) : null,
-            'meeting' => $current?->meeting ? ClassMeetingResource::make($current->meeting) : null,
-            'meetingIndex' => $current->meetingIndex ?? 0,
-            'meetingTotal' => $current->meetingTotal ?? 0,
-            'preparing' => $current->preparing ?? false,
-            'cancelledBefore' => ClassMeetingResource::collection($current->cancelledBefore ?? collect()),
+            'meeting' => $current->meeting ? ClassMeetingResource::make($current->meeting) : null,
+            'meetingIndex' => $current->meetingIndex,
+            'meetingTotal' => $current->meetingTotal,
+            'preparing' => $current->preparing,
+            'cancelledBefore' => ClassMeetingResource::collection($current->cancelledBefore),
             'series' => $lesson && $vacation === null ? $series->for($lesson, $user) : null,
             'vacation' => $vacation === null ? null : [
                 'week' => $vacation['week'],
                 'weeks' => $vacation['weeks'],
                 // A lição atual, que espera a volta.
-                'next' => $current?->lesson === null ? null : [
+                'next' => $current->lesson === null ? null : [
                     'title' => $current->lesson->displayTitle(),
                     'url' => route('lessons.show', $current->lesson->slug),
                 ],
             ],
-            'reflections' => $classroom ? self::reflections($classroom) : [],
+            'reflections' => self::reflections($classroom),
             'recentLessons' => LessonResource::collection($recent),
         ]);
     }
@@ -104,7 +106,7 @@ class HomeController extends Controller
      * Nas férias, as últimas reflexões do dono do site. Só na igreja dele: as
      * outras não recebem no Início um texto que não é delas.
      *
-     * @return list<array{slug: string, title: string, excerpt: string, cover_url: string|null}>
+     * @return list<array{slug: string, title: string, bible_reference: string|null, excerpt: string, cover_url: string|null, published_on: string|null}>
      */
     private static function reflections(Classroom $classroom): array
     {
@@ -113,16 +115,6 @@ class HomeController extends Controller
             return [];
         }
 
-        return array_values(Reflection::query()
-            ->whereNotNull('published_at')
-            ->orderByDesc('published_at')
-            ->limit(3)
-            ->get()
-            ->map(fn (Reflection $item) => [
-                'slug' => $item->slug,
-                'title' => $item->title,
-                'excerpt' => $item->excerpt(),
-                'cover_url' => $item->coverUrl(),
-            ])->all());
+        return ReflectionController::cards(3);
     }
 }

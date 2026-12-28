@@ -13,7 +13,11 @@ export function AppLogoMark({ className }: { className?: string }) {
     );
 }
 
-export default function AppLogo({ churchName }: { churchName?: string }) {
+export default function AppLogo({
+    churchName,
+}: {
+    churchName?: string | null;
+}) {
     return (
         <span className="flex min-w-0 items-center gap-2.5">
             <AppLogoMark />

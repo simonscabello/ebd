@@ -2,23 +2,22 @@ import { Head, Link } from '@inertiajs/react';
 import { BookOpen, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AuthSimpleLayout from '@/layouts/auth/auth-simple-layout';
-import { home, library } from '@/routes';
+import { home, studies } from '@/routes';
 
 const MESSAGES: Record<number, { title: string; description: string }> = {
     403: {
         title: 'Esta página não é para você',
-        description:
-            'Sua conta não tem acesso a este conteúdo. Se acha que deveria ter, fale com o seu professor.',
+        description: 'Sua conta não tem acesso a este conteúdo.',
     },
     404: {
         title: 'Não encontramos esta página',
         description:
-            'O link pode estar errado ou a lição pode ter saído do ar. Procure a lição na biblioteca.',
+            'O link pode estar errado ou a lição pode ter saído do ar. Procure nos estudos.',
     },
     500: {
         title: 'Algo deu errado do nosso lado',
         description:
-            'Não foi culpa sua. Tente de novo em alguns minutos; se continuar, avise o seu professor.',
+            'Não foi culpa sua. Tente de novo em alguns minutos; se continuar, volte mais tarde.',
     },
     503: {
         title: 'Voltamos já',
@@ -48,8 +47,8 @@ export default function ErrorPage({ status }: { status: number }) {
                         </Link>
                     </Button>
                     <Button asChild size="lg" variant="outline">
-                        <Link href={library()}>
-                            <BookOpen /> Ver biblioteca
+                        <Link href={studies()}>
+                            <BookOpen /> Ver os estudos
                         </Link>
                     </Button>
                     <p className="text-center text-xs text-muted-foreground">

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Classroom;
 use App\Models\Lesson;
+use App\Models\Reflection;
+use App\Models\Series;
 use App\Models\User;
 use App\Support\OfficialLibrary;
 use App\Support\PixCode;
@@ -12,8 +14,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Site público: "/" para visitantes, "Apoie" com o Pix e a biblioteca do
- * visitante só com os estudos de exemplo (biblioteca oficial).
+ * Site público: os estudos do autor (biblioteca oficial) e as reflexões, sem
+ * conta, e "Apoie" com o Pix.
  */
 class SiteTest extends TestCase
 {
@@ -21,42 +23,73 @@ class SiteTest extends TestCase
 
     private const PIX_KEY = '3d43655c-6fd3-456d-aded-5e05d7bf15ac';
 
-    public function test_guest_sees_the_site_with_official_example_studies(): void
+    public function test_guest_sees_the_open_studies_by_volume_and_the_reflections(): void
     {
         $official = OfficialLibrary::classroom();
-        Lesson::factory()->for($official)->published()->create(['title' => 'Exemplo oficial']);
-        Lesson::factory()->for($official)->create(['title' => 'Rascunho oficial']);
-        Lesson::factory()->for(Classroom::factory()->create())->published()->create(['title' => 'Da igreja']);
+        $second = Series::factory()->for($official)->create(['title' => 'Volume 2']);
+        $first = Series::factory()->for($official)->create(['title' => 'Volume 1']);
+        Lesson::factory()->forSeries($first)->published()->create(['number' => 2, 'title' => 'Segunda']);
+        Lesson::factory()->forSeries($first)->published()->create(['number' => 1, 'title' => 'Primeira']);
+        Lesson::factory()->forSeries($first)->create(['title' => 'Rascunho oficial']);
+        Lesson::factory()->forSeries($first)->published()->membersOnly()->create(['title' => 'Oficial restrito']);
+        Lesson::factory()->forSeries($second)->published()->create(['title' => 'Do volume 2']);
+        Series::factory()->for($official)->create(['title' => 'Volume vazio']);
+        Lesson::factory()->forSeries(Series::factory()->for(Classroom::factory()->create())->create())->published()->create(['title' => 'Da igreja']);
+        Reflection::factory()->create(['title' => 'Publicada', 'published_at' => now()]);
+        Reflection::factory()->create(['title' => 'Em rascunho', 'published_at' => null]);
 
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('<title>Didaché · Ensino bíblico em comunidade</title>', false)
-            ->assertSee('<meta property="og:title" content="Didaché · Ensino bíblico em comunidade">', false)
-            ->assertSee('<meta property="og:url" content="'.url('/').'">', false)
-            ->assertSee('name="description" content="Estudo bíblico da semana', false)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('site/home')
-                ->where('pixKey', self::PIX_KEY)
-                ->has('examples', 1)
-                ->where('examples.0.title', 'Exemplo oficial'));
+        $volumes = fn (Assert $page) => $page
+            ->has('volumes', 2)
+            ->where('volumes.0.title', 'Volume 1')
+            ->has('volumes.0.lessons', 2)
+            ->where('volumes.0.lessons.0.title', 'Primeira')
+            ->where('volumes.1.lessons.0.title', 'Do volume 2');
+
+        // O app instalado (start_url do manifest) abre na mesma página, sem pedir conta.
+        foreach (['/', '/?origem=app'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('<title>Didaché · Estudos bíblicos e reflexões</title>', false)
+                ->assertSee('<meta property="og:url" content="'.url('/').'">', false)
+                ->assertInertia(fn (Assert $page) => $volumes($page->component('site/home'))
+                    ->has('reflections', 1)
+                    ->where('reflections.0.title', 'Publicada'));
+        }
+
+        $this->get('/estudos')->assertOk()->assertInertia(fn (Assert $page) => $volumes($page->component('site/studies')));
     }
 
-    public function test_the_installed_app_without_a_session_goes_to_login(): void
+    public function test_without_an_active_classroom_the_home_is_the_site(): void
     {
-        // start_url do manifest: o app instalado não abre no site de apresentação.
-        $this->get('/?origem=app')->assertRedirect(route('login'));
+        $classroom = Classroom::factory()->create();
+        $student = User::factory()->studentOf($classroom)->create();
 
-        $user = User::factory()->studentOf(Classroom::factory()->create())->create();
-        $this->actingAs($user)->get('/?origem=app')->assertOk();
-    }
+        $this->actingAs($student)->get('/')->assertInertia(fn (Assert $page) => $page
+            ->component('home')
+            ->where('auth.user.has_active_classroom', true));
 
-    public function test_examples_are_empty_without_official_studies(): void
-    {
-        Lesson::factory()->for(Classroom::factory()->create())->published()->create();
+        $classroom->update(['is_active' => false]);
 
-        $this->get('/')->assertInertia(fn (Assert $page) => $page
+        $this->actingAs($student->fresh())->get('/')->assertInertia(fn (Assert $page) => $page
             ->component('site/home')
-            ->has('examples', 0));
+            ->where('auth.user.has_active_classroom', false));
+    }
+
+    public function test_open_study_has_its_own_link_preview_and_enters_the_sitemap(): void
+    {
+        $open = Lesson::factory()->for(OfficialLibrary::classroom())->published()->create(['title' => 'Aberto', 'summary' => 'Resumo do estudo.']);
+        $church = Lesson::factory()->for(Classroom::factory()->create())->published()->create();
+
+        $this->get('/licoes/'.$open->slug)
+            ->assertSee('<meta property="og:title" content="Aberto · Didaché">', false)
+            ->assertSee('<meta property="og:description" content="Resumo do estudo.">', false)
+            ->assertInertia(fn (Assert $page) => $page->where('isOpenStudy', true));
+        $this->get('/licoes/'.$church->slug)->assertInertia(fn (Assert $page) => $page->where('isOpenStudy', false));
+
+        $this->get('/sitemap.xml')
+            ->assertSee(route('studies'))
+            ->assertSee(route('lessons.show', $open->slug))
+            ->assertDontSee(route('lessons.show', $church->slug));
     }
 
     public function test_logged_in_user_still_gets_the_app(): void
@@ -125,24 +158,18 @@ class SiteTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('site/support'));
     }
 
-    public function test_anonymous_library_shows_only_official_example_studies(): void
+    public function test_the_library_is_for_who_has_an_account(): void
     {
-        $official = OfficialLibrary::classroom();
-        Lesson::factory()->for($official)->published()->create(['title' => 'Exemplo oficial']);
-        Lesson::factory()->for($official)->published()->membersOnly()->create(['title' => 'Oficial restrito']);
-
+        Lesson::factory()->for(OfficialLibrary::classroom())->published()->create(['title' => 'Exemplo oficial']);
         $classroom = Classroom::factory()->create();
         Lesson::factory()->for($classroom)->published()->create(['title' => 'Da igreja']);
-        $member = User::factory()->studentOf($classroom)->create();
 
-        $this->get('/biblioteca')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->has('results.data', 1)
-            ->where('results.data.0.title', 'Exemplo oficial'));
+        $this->get('/biblioteca')->assertRedirect(route('studies'));
 
-        // Quem entrou continua vendo a própria igreja.
-        $this->actingAs($member)->get('/biblioteca')->assertInertia(fn (Assert $page) => $page
-            ->has('results.data', 1)
-            ->where('results.data.0.title', 'Da igreja'));
+        $this->actingAs(User::factory()->studentOf($classroom)->create())->get('/biblioteca')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('results.data', 1)
+                ->where('results.data.0.title', 'Da igreja'));
     }
 
     public function test_public_lesson_link_still_opens_for_guests(): void

@@ -28,13 +28,13 @@ export default function Support({ pixKey, pixPayload, pixQr }: Props) {
                 </h1>
                 <div className="mt-5 max-w-2xl space-y-3 text-lg text-muted-foreground">
                     <p>
-                        A {brand.name} é gratuita para todas as igrejas, sem
-                        plano pago nem anúncio. O servidor e os serviços que o
-                        app usa são mantidos por ofertas voluntárias.
+                        A {brand.name} é gratuita, sem plano pago nem anúncio. O
+                        servidor e os serviços que ela usa são mantidos por
+                        ofertas voluntárias.
                     </p>
                     <p>
-                        Se ela tem servido à sua classe, você pode contribuir
-                        com qualquer valor, uma vez ou quando quiser.
+                        Se os estudos têm servido a você, contribua com qualquer
+                        valor, uma vez ou quando quiser.
                     </p>
                 </div>
 
@@ -75,8 +75,7 @@ export default function Support({ pixKey, pixPayload, pixQr }: Props) {
                     <li>Digite o valor que quiser e confirme.</li>
                 </ol>
                 <p className="mt-8 text-sm text-muted-foreground">
-                    Obrigado por ajudar a manter a {brand.name} no ar para
-                    outras igrejas.
+                    Obrigado por ajudar a manter a {brand.name} no ar.
                 </p>
             </div>
         </>

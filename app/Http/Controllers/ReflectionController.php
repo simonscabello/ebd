@@ -26,23 +26,33 @@ class ReflectionController extends Controller
 {
     private const VISITOR_COOKIE = 'reflexoes_visitante';
 
-    public function index(): Response
+    /**
+     * As reflexões publicadas, da mais nova para a mais antiga (lista e Início).
+     *
+     * @return list<array{slug: string, title: string, bible_reference: string|null, excerpt: string, cover_url: string|null, published_on: string|null}>
+     */
+    public static function cards(?int $limit = null): array
     {
-        // shortcut: lista sem páginas, dividir quando passar de umas 100 reflexões.
-        $reflections = Reflection::query()
+        return array_values(Reflection::query()
             ->whereNotNull('published_at')
             ->orderByDesc('published_at')
-            ->get();
-
-        return Inertia::render('site/reflections', [
-            'reflections' => array_values($reflections->map(fn (Reflection $item) => [
+            ->when($limit !== null, fn ($query) => $query->limit((int) $limit))
+            ->get()
+            ->map(fn (Reflection $item) => [
                 'slug' => $item->slug,
                 'title' => $item->title,
                 'bible_reference' => $item->bible_reference,
                 'excerpt' => $item->excerpt(),
                 'cover_url' => $item->coverUrl(),
                 'published_on' => self::date($item->published_at),
-            ])->all()),
+            ])->all());
+    }
+
+    public function index(): Response
+    {
+        // shortcut: lista sem páginas, dividir quando passar de umas 100 reflexões.
+        return Inertia::render('site/reflections', [
+            'reflections' => self::cards(),
         ])->withViewData(['meta' => [
             'title' => 'Reflexões · '.config('brand.name'),
             'description' => 'Reflexões curtas sobre a Bíblia e a vida cristã.',

@@ -1,0 +1,23 @@
+/** Uma série de estudos do autor, com as lições na ordem dela. */
+export type StudyVolume = {
+    slug: string;
+    title: string;
+    description: string | null;
+    lessons: {
+        slug: string;
+        number: number | null;
+        title: string;
+        bible_reference: string | null;
+        summary: string | null;
+        cover_url: string | null;
+    }[];
+};
+
+export type ReflectionCard = {
+    slug: string;
+    title: string;
+    bible_reference: string | null;
+    excerpt: string;
+    cover_url: string | null;
+    published_on: string | null;
+};

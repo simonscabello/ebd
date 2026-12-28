@@ -9,6 +9,7 @@ use App\Http\Resources\LessonResource;
 use App\Models\Lesson;
 use App\Support\ChurchCalendar;
 use App\Support\ChurchFeatures;
+use App\Support\OfficialLibrary;
 use App\Support\ReadingWeeks;
 use App\Support\WeeklyMessage;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ class LessonController extends Controller
         return Inertia::render('lessons/show', [
             'lesson' => $this->present($request, $lesson),
             'canManage' => $request->user()?->can('update', $lesson) ?? false,
+            // Estudo aberto do autor: a página não fala de classe nem de encontro.
+            'isOpenStudy' => OfficialLibrary::isOfficial($lesson->classroom),
             'shareText' => app(WeeklyMessage::class)->share($lesson),
             'study' => $this->personalStudy($request, $lesson),
             // "Ouvir estudo"; a geração fica na gestão (edição da lição).
@@ -38,6 +41,11 @@ class LessonController extends Controller
             // Prévia do link: o WhatsApp não roda o JavaScript da página, e só
             // enxerga a capa de lição pública (as outras pedem login).
             'ogImage' => $lesson->isPublic() ? $lesson->coverUrl() : null,
+            'meta' => $lesson->isPublic() ? [
+                'title' => $lesson->title.' · '.config('brand.name'),
+                'description' => $lesson->summary ?? $lesson->bible_reference ?? config('brand.tagline'),
+                'url' => route('lessons.show', $lesson->slug),
+            ] : null,
         ]);
     }
 
