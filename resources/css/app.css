@@ -59,6 +59,7 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-terra: var(--terra);
     --color-success: var(--success);
     --color-success-soft: var(--success-soft);
     --color-success-foreground: var(--success-foreground);
@@ -168,6 +169,8 @@
     --border: oklch(0.905 0.012 80);
     --input: oklch(0.87 0.014 80);
     --ring: oklch(0.6 0.085 165);
+    /* A cauda do peixe da logo: só no acento do nome e na linha do contexto. */
+    --terra: #b9623c;
     --success: oklch(0.55 0.14 145);
     --success-soft: oklch(0.96 0.035 145);
     --success-foreground: oklch(0.38 0.1 145);
@@ -205,6 +208,7 @@
     --border: oklch(0.36 0.004 250);
     --input: oklch(0.42 0.005 250);
     --ring: oklch(0.68 0.085 165);
+    --terra: #e0906a;
     --success: oklch(0.76 0.14 145);
     --success-soft: oklch(0.34 0.05 145);
     --success-foreground: oklch(0.88 0.11 145);

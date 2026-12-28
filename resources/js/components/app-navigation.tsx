@@ -146,8 +146,7 @@ export function TopNavLinks({
                         aria-current={isActive(item) ? 'page' : undefined}
                         className={cn(
                             'rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                            isActive(item) &&
-                                'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground',
+                            isActive(item) && 'bg-muted text-foreground',
                         )}
                     >
                         {item.title}
@@ -316,12 +315,7 @@ export function BottomNavBar({
                                     active && 'text-primary',
                                 )}
                             >
-                                <span
-                                    className={cn(
-                                        'flex h-7 w-14 max-w-full shrink-0 items-center justify-center rounded-full transition-colors',
-                                        active && 'bg-accent',
-                                    )}
-                                >
+                                <span className="flex h-7 shrink-0 items-center">
                                     <item.icon
                                         className="size-[22px] shrink-0"
                                         strokeWidth={active ? 2.2 : 1.9}

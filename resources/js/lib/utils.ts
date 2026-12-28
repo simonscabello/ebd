@@ -16,6 +16,17 @@ export function plural(count: number, one: string, many: string): string {
     return `${count} ${count === 1 ? one : many}`;
 }
 
+/**
+ * Aspas curvas e "Série · Volume 1" nos títulos e resumos, só na exibição: o
+ * que está gravado não muda. (O texto em Markdown já vem assim do servidor.)
+ */
+export function typeset(text: string): string {
+    return text
+        .replace(/(^|[\s([])"/g, '$1“')
+        .replace(/"/g, '”')
+        .replace(' - ', '\u00a0· ');
+}
+
 /** Token CSRF do cookie do Laravel, para chamadas fetch() fora do Inertia. */
 export function xsrfToken(): string {
     const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);

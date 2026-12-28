@@ -65,6 +65,8 @@ Não guardamos o texto na lição de propósito: trocar a versão bíblica (reim
 
 **Soft delete só em `lessons`**: lições são o acervo de longo prazo. Ao excluir, os domingos planejados ficam livres e os encontros já realizados continuam como histórico; se era a lição atual, a classe passa para a próxima da série.
 
+A linha do contexto (`App\Support\Bible\ContextLine` + `context-line.tsx`) mostra o versículo-chave dentro do texto base, um traço por versículo, na lição e no topo do Início. Trecho que atravessa capítulos ou cita um capítulo inteiro usa o número de versículos da Bíblia importada; sem ela, com mais de 60 versículos ou com o versículo fora do trecho, a linha não aparece e a página mostra só as referências.
+
 ### Lição atual x domingo (encontros)
 
 A revista tem ~18 lições, mas há domingos sem EBD e lições que ocupam dois ou três domingos porque a conversa rendeu. Por isso a classe segue uma **lição atual** (`classrooms.current_lesson_id`), e o domingo é só quando ela acontece.

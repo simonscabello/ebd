@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
+import { cn, typeset } from '@/lib/utils';
 import { destroy as destroyComment } from '@/routes/owner/reflection-comments';
 import { edit } from '@/routes/owner/reflections';
 import { index, like, show } from '@/routes/reflections';
@@ -59,57 +59,72 @@ export default function ReflectionPage({
     return (
         <>
             <Head title={reflection.title} />
-            <Page className="pb-16">
+            <Page className="pb-16 md:max-w-5xl">
                 <Breadcrumbs
                     items={[
                         { title: 'Reflexões', href: index.url() },
-                        { title: reflection.title },
+                        { title: typeset(reflection.title) },
                     ]}
                 />
                 <article>
-                    {reflection.cover_url && (
-                        <img
-                            src={reflection.cover_url}
-                            alt=""
-                            width={1200}
-                            height={630}
-                            className="mb-6 h-auto w-full rounded-2xl ring-1 ring-border"
-                        />
-                    )}
-                    <header className="mb-8">
-                        <h1 className="font-serif text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-                            {reflection.title}
-                        </h1>
-                        {reflection.bible_reference_html && (
-                            <RichText
-                                className="mt-3 text-primary"
-                                html={reflection.bible_reference_html}
+                    {/* Na tela larga, a capa fica ao lado do título. */}
+                    <div
+                        className={cn(
+                            'mb-8 lg:mb-12',
+                            reflection.cover_url &&
+                                'lg:grid lg:grid-cols-2 lg:items-center lg:gap-12',
+                        )}
+                    >
+                        {reflection.cover_url && (
+                            <img
+                                src={reflection.cover_url}
+                                alt=""
+                                width={1200}
+                                height={630}
+                                className="mb-6 h-auto w-full rounded-2xl ring-1 ring-border lg:order-last lg:mb-0"
                             />
                         )}
-                        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-                            <span>
-                                {[reflection.author, reflection.published_on]
-                                    .filter(Boolean)
-                                    .join(' · ')}
-                            </span>
-                            {!published && (
-                                <Badge variant="secondary">Rascunho</Badge>
+                        <header>
+                            <h1 className="font-serif text-3xl font-medium tracking-tight text-balance md:text-4xl">
+                                {typeset(reflection.title)}
+                            </h1>
+                            {reflection.bible_reference_html && (
+                                <RichText
+                                    className="mt-3 text-primary"
+                                    html={reflection.bible_reference_html}
+                                />
                             )}
-                            {canManage && (
-                                <Button asChild variant="outline" size="sm">
-                                    <Link href={edit(reflection.id)}>
-                                        <Pencil /> Editar
-                                    </Link>
-                                </Button>
-                            )}
-                        </div>
-                    </header>
+                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+                                <span>
+                                    {[
+                                        reflection.author,
+                                        reflection.published_on,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </span>
+                                {!published && (
+                                    <Badge variant="secondary">Rascunho</Badge>
+                                )}
+                                {canManage && (
+                                    <Button asChild variant="outline" size="sm">
+                                        <Link href={edit(reflection.id)}>
+                                            <Pencil /> Editar
+                                        </Link>
+                                    </Button>
+                                )}
+                            </div>
+                        </header>
+                    </div>
 
-                    <RichText className="reading" html={reflection.html} />
+                    <RichText
+                        className="reading max-w-2xl"
+                        html={reflection.html}
+                    />
                 </article>
 
                 {published && (
-                    <>
+                    <div className="max-w-2xl">
                         <div className="mt-10 flex flex-wrap gap-2 border-t pt-6">
                             <Button
                                 type="button"
@@ -185,7 +200,7 @@ export default function ReflectionPage({
                                 )}
                             </section>
                         )}
-                    </>
+                    </div>
                 )}
             </Page>
         </>

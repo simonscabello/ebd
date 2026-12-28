@@ -107,7 +107,7 @@ class LessonAccessTest extends TestCase
         $this->get('/licoes/publica')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('lesson.topics', ['Introdução', '"Aplicação" & vida'])
+                ->where('lesson.topics', ['Introdução', '“Aplicação” & vida'])
                 ->missing('lesson.teacher_blocks'));
     }
 

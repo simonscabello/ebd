@@ -5,7 +5,6 @@ import {
     CalendarDays,
     KeyRound,
     Layers,
-    Library,
     Lightbulb,
     Lock,
     MessageCircleQuestion,
@@ -14,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BiblePassage } from '@/components/lesson/bible-passage';
+import { ContextLine } from '@/components/lesson/context-line';
 import { countdownLabel } from '@/components/lesson/countdown';
 import { LessonAudioPlayer } from '@/components/lesson/lesson-audio';
 import { LessonBand } from '@/components/lesson/lesson-band';
@@ -38,7 +38,7 @@ import { ReadNext, ReadNextCard } from '@/components/read-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
-import { cn } from '@/lib/utils';
+import { cn, typeset } from '@/lib/utils';
 import { home, library, login, studies } from '@/routes';
 import { edit } from '@/routes/admin/lessons';
 import { show } from '@/routes/lessons';
@@ -269,13 +269,13 @@ export default function LessonShow({
                                     }
                                     className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
-                                    {lesson.series.title}
+                                    {typeset(lesson.series.title)}
                                 </Link>
                             </>
                         )}
                     </p>
-                    <h1 className="mt-3 font-serif text-[clamp(1.75rem,10vw,2.75rem)] leading-[1.05] font-semibold tracking-tight text-balance break-words hyphens-auto sm:text-4xl lg:text-6xl">
-                        {lesson.title}
+                    <h1 className="mt-3 font-serif text-[clamp(1.75rem,10vw,2.75rem)] leading-[1.05] font-medium tracking-tight text-balance break-words hyphens-auto sm:text-4xl lg:text-6xl">
+                        {typeset(lesson.title)}
                     </h1>
                     <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-accent-foreground">
                         {lesson.number !== null && (
@@ -328,7 +328,25 @@ export default function LessonShow({
                             <BiblePassage
                                 reference={lesson.bible_reference}
                                 passage={lesson.bible_passage}
-                            />
+                            >
+                                {lesson.context_line && (
+                                    <>
+                                        <ContextLine
+                                            line={lesson.context_line}
+                                            className="mt-4"
+                                        />
+                                        <p className="mt-3 text-sm text-pretty text-muted-foreground">
+                                            O versículo-chave é{' '}
+                                            <span className="font-medium text-foreground">
+                                                {lesson.key_verse}
+                                            </span>
+                                            , num trecho de{' '}
+                                            {lesson.context_line.total}{' '}
+                                            versículos.
+                                        </p>
+                                    </>
+                                )}
+                            </BiblePassage>
                         )}
                         <RevistaHeader lesson={lesson} />
                     </aside>
@@ -337,7 +355,7 @@ export default function LessonShow({
                 <div className="max-w-2xl min-w-0">
                     {lesson.summary && (
                         <p className="mb-8 font-serif text-xl leading-relaxed text-pretty text-foreground/90">
-                            {lesson.summary}
+                            {typeset(lesson.summary)}
                         </p>
                     )}
 
@@ -562,7 +580,7 @@ export default function LessonShow({
                             {complementary.length > 0 && (
                                 <>
                                     {primary.length > 0 && (
-                                        <h3 className="mt-6 mb-3 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+                                        <h3 className="mt-8 mb-3 font-medium">
                                             Material complementar
                                         </h3>
                                     )}
@@ -578,8 +596,7 @@ export default function LessonShow({
                             )}
                             {references.length > 0 && (
                                 <>
-                                    <h3 className="mt-8 mb-3 flex items-center gap-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
-                                        <Library className="size-4" />{' '}
+                                    <h3 className="mt-8 mb-3 font-medium">
                                         Referências
                                     </h3>
                                     <ul className="space-y-3">
@@ -600,18 +617,22 @@ export default function LessonShow({
                                                             rel="noopener noreferrer nofollow"
                                                             className="font-medium text-primary hover:underline"
                                                         >
-                                                            {reference.title}
+                                                            {typeset(
+                                                                reference.title,
+                                                            )}
                                                         </a>
                                                     ) : (
                                                         <p className="font-medium">
-                                                            {reference.title}
+                                                            {typeset(
+                                                                reference.title,
+                                                            )}
                                                         </p>
                                                     )}
                                                     {reference.description && (
                                                         <p className="text-sm text-muted-foreground">
-                                                            {
-                                                                reference.description
-                                                            }
+                                                            {typeset(
+                                                                reference.description,
+                                                            )}
                                                         </p>
                                                     )}
                                                 </div>

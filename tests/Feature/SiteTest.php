@@ -115,6 +115,20 @@ class SiteTest extends TestCase
             ->where('volumes.1.cover_cutout_url', $last->coverCutoutUrl()));
     }
 
+    public function test_home_shows_the_key_verse_of_the_first_study_inside_its_passage(): void
+    {
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('example', null));
+
+        $lesson = Lesson::factory()->forSeries(Series::factory()->for(OfficialLibrary::classroom())->create())->published()
+            ->create(['bible_reference' => 'Ap 3.14-22', 'key_verse' => 'Ap 3.20']);
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('example.slug', $lesson->slug)
+            ->where('example.key_verse', 'Ap 3.20')
+            ->where('example.line.before', 6));
+        $this->get('/licoes/'.$lesson->slug)->assertInertia(fn (Assert $page) => $page->where('lesson.context_line.total', 9));
+    }
+
     public function test_logged_in_user_still_gets_the_app(): void
     {
         $classroom = Classroom::factory()->create();

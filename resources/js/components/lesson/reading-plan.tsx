@@ -67,7 +67,12 @@ export function ReadingPlan({
                     return (
                         <li key={reading.id}>
                             <ReadingRow
-                                badge={reading.weekday_short ?? '•'}
+                                // Sem marcação de leitura, o selo só repetiria o dia do rótulo.
+                                badge={
+                                    tracking
+                                        ? (reading.weekday_short ?? '•')
+                                        : null
+                                }
                                 label={
                                     reading.is_today
                                         ? 'Leitura de hoje'
@@ -138,7 +143,8 @@ export function ReadingRow({
     onRead,
     className,
 }: {
-    badge: string;
+    /** O dia, abreviado; null = sem selo. */
+    badge: string | null;
     label: string;
     reference: string;
     isToday?: boolean;
@@ -157,16 +163,18 @@ export function ReadingRow({
                 className,
             )}
         >
-            <span
-                className={cn(
-                    'flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-xs font-semibold text-muted-foreground uppercase',
-                    isToday && 'bg-primary text-primary-foreground',
-                    done && 'bg-success text-white',
-                )}
-            >
-                {done ? <Check className="size-5" /> : badge}
-            </span>
-            <div className="min-w-0 flex-1">
+            {badge !== null && (
+                <span
+                    className={cn(
+                        'flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-xs font-semibold text-muted-foreground uppercase',
+                        isToday && 'bg-primary text-primary-foreground',
+                        done && 'bg-success text-white',
+                    )}
+                >
+                    {done ? <Check className="size-5" /> : badge}
+                </span>
+            )}
+            <div className={cn('min-w-0 flex-1', badge === null && 'pl-1')}>
                 <p
                     className={cn(
                         'text-xs font-medium text-muted-foreground',
