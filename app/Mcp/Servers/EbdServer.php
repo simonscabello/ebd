@@ -63,7 +63,7 @@ class EbdServer extends Server
           publicar avisa os alunos por notificação.
 
         Classes:
-        - Cada uma se reúne num dia da semana; encontros em outro dia são recusados.
+        - Cada classe se reúne num dia da semana; encontros em outro dia são recusados.
         - A lição atual fica quantos encontros precisar. Para trocar, use set_current_lesson; quando
           terminar, advance_lesson (ou finish_meeting com continues=false). A agenda não é planejada:
           só o próximo encontro existe adiantado, com a lição atual.
