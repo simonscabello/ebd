@@ -22,7 +22,7 @@
         html.dark { background-color: oklch(0.235 0.003 250); }
     </style>
 
-    <title>Conectar {{ $client->name }} · {{ config('app.name', 'EBD') }}</title>
+    <title>Conectar {{ $client->name }} · {{ config('brand.name') }}</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.ico?v=peixe" sizes="32x32">
     <link rel="icon" href="/favicon.svg?v=peixe" type="image/svg+xml">
@@ -35,30 +35,31 @@
         <div class="mb-5 flex items-center gap-3">
             <img src="/favicon.svg?v=peixe" alt="" class="size-10 rounded-lg">
             <div>
-                <p class="text-sm text-muted-foreground">{{ config('app.name', 'EBD') }}</p>
+                <p class="text-sm text-muted-foreground">{{ config('brand.name') }}</p>
                 <h1 class="text-xl font-semibold leading-tight">Conectar {{ $client->name }}</h1>
             </div>
         </div>
 
         @if ($allowed)
             <p class="text-sm text-muted-foreground">
-                O aplicativo <strong class="font-medium text-foreground">{{ $client->name }}</strong> vai poder usar o EBD em seu nome,
-                só nas classes que você gerencia:
+                <strong class="font-medium text-foreground">{{ $client->name }}</strong> vai poder, em seu nome:
             </p>
 
             <ul class="mt-3 space-y-2 text-sm">
-                <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>consultar classes, lições, agenda, alunos e o progresso deles;</li>
-                <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>criar e editar lições como rascunho;</li>
-                <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>registrar presença e ajustar a agenda dos domingos;</li>
-                <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>cadastrar e corrigir alunos.</li>
+                @can('own-platform')
+                    <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>escrever, alterar e publicar reflexões;</li>
+                @endcan
+                <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>ler os estudos, trocar as capas e escrever ou alterar rascunhos;</li>
+                <li class="flex gap-2"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary"></span>nas classes que você gerencia, ver os alunos (contato, nascimento e progresso) e alterar cadastros, presença e encontros.</li>
             </ul>
 
             <p class="mt-4 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-                Publicar lições e apagar dados continuam só com você, pelo app. Tudo o que o aplicativo alterar fica registrado no seu nome.
+                Publicar um estudo, mudar o texto de um já publicado e apagar estudos ou reflexões continua só com você, no site.
+                As alterações ficam registradas no seu nome.
             </p>
         @else
             <p class="rounded-lg bg-muted p-3 text-sm">
-                A conexão com assistentes de IA está disponível só para professores e administradores.
+                Sua conta não pode conectar um assistente de IA. Isso é só para quem cuida do conteúdo da {{ config('brand.name') }}.
             </p>
         @endif
 
