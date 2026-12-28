@@ -26,12 +26,14 @@ class LessonController extends Controller
     public function show(Request $request, Lesson $lesson): Response
     {
         $this->authorizeView($request, $lesson);
+        $isOpenStudy = OfficialLibrary::isOfficial($lesson->classroom);
 
         return Inertia::render('lessons/show', [
             'lesson' => $this->present($request, $lesson),
             'canManage' => $request->user()?->can('update', $lesson) ?? false,
             // Estudo aberto do autor: a página não fala de classe nem de encontro.
-            'isOpenStudy' => OfficialLibrary::isOfficial($lesson->classroom),
+            'isOpenStudy' => $isOpenStudy,
+            'nextStudy' => $isOpenStudy ? SiteController::studyAfter($lesson) : null,
             'shareText' => app(WeeklyMessage::class)->share($lesson),
             'study' => $this->personalStudy($request, $lesson),
             // "Ouvir estudo"; a geração fica na gestão (edição da lição).

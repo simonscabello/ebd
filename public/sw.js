@@ -8,13 +8,13 @@
  * - Push: mostra a notificação enviada pelo servidor e, ao tocar, abre a
  *   página indicada (reaproveitando uma janela do app, se houver).
  */
-const VERSION = 'didache-v8';
+const VERSION = 'didache-v9';
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = [
     '/offline.html',
-    '/icons/didache-icon.svg',
-    '/icons/didache-192.png',
-    '/icons/didache-badge-96.png',
+    '/icons/didache-icon.svg?v=peixe',
+    '/icons/didache-192.png?v=peixe',
+    '/icons/didache-badge-96.png?v=peixe',
     '/manifest.webmanifest',
 ];
 
@@ -95,8 +95,8 @@ self.addEventListener('push', (event) => {
 
     const options = {
         body: data.body || '',
-        icon: '/icons/didache-192.png',
-        badge: '/icons/didache-badge-96.png',
+        icon: '/icons/didache-192.png?v=peixe',
+        badge: '/icons/didache-badge-96.png?v=peixe',
         tag: data.tag || undefined,
         renotify: Boolean(data.tag),
         data: { url: data.url || '/' },

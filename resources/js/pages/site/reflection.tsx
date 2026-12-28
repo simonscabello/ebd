@@ -7,6 +7,7 @@ import { Field } from '@/components/form-field';
 import { RichText } from '@/components/lesson/rich-text';
 import { ShareButton } from '@/components/lesson/share-button';
 import { Breadcrumbs, Page } from '@/components/page';
+import { ReadNext, ReadNextCard } from '@/components/read-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,8 +15,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { destroy as destroyComment } from '@/routes/owner/reflection-comments';
 import { edit } from '@/routes/owner/reflections';
-import { index, like } from '@/routes/reflections';
+import { index, like, show } from '@/routes/reflections';
 import { store as storeComment } from '@/routes/reflections/comments';
+import type { ReflectionCard } from '@/types/site';
 
 type Reflection = {
     id: number;
@@ -38,6 +40,8 @@ type Props = {
     likes: number;
     liked: boolean;
     comments: Comment[];
+    /** "Leia também". */
+    others: ReflectionCard[];
     canManage: boolean;
 };
 
@@ -46,6 +50,7 @@ export default function ReflectionPage({
     likes,
     liked,
     comments,
+    others,
     canManage,
 }: Props) {
     const [liking, setLiking] = useState(false);
@@ -140,6 +145,20 @@ export default function ReflectionPage({
                                 text={`${reflection.title}\n${reflection.url}`}
                             />
                         </div>
+
+                        {others.length > 0 && (
+                            <ReadNext title="Leia também">
+                                {others.map((item) => (
+                                    <ReadNextCard
+                                        key={item.slug}
+                                        href={show.url(item.slug)}
+                                        title={item.title}
+                                        detail={item.bible_reference}
+                                        cover={item.cover_url}
+                                    />
+                                ))}
+                            </ReadNext>
+                        )}
 
                         {(comments.length > 0 || reflection.comments_open) && (
                             <section className="mt-12">

@@ -92,6 +92,11 @@ class ReflectionController extends Controller
                     'body' => $comment->body,
                     'created_on' => self::date($comment->created_at),
                 ])->all()),
+            // "Leia também": as duas mais novas, fora esta.
+            'others' => array_slice(array_values(array_filter(
+                self::cards(3),
+                fn (array $card) => $card['slug'] !== $reflection->slug,
+            )), 0, 2),
             'canManage' => $isOwner,
         ])->withViewData([
             'meta' => [

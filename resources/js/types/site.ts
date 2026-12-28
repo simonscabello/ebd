@@ -3,6 +3,8 @@ export type StudyVolume = {
     slug: string;
     title: string;
     description: string | null;
+    /** Cena sem o fundo (a da primeira lição que tiver). */
+    cover_cutout_url: string | null;
     lessons: {
         slug: string;
         number: number | null;

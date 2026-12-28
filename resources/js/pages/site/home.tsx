@@ -55,12 +55,12 @@ export default function SiteHome({ volumes, reflections }: Props) {
                                 <li key={volume.slug}>
                                     <Link
                                         href={`${studies.url()}#${volume.slug}`}
-                                        className="group flex h-full flex-col rounded-2xl bg-accent p-5 text-accent-foreground transition-colors hover:bg-accent/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-6"
+                                        className="group flex h-full flex-col overflow-hidden rounded-2xl bg-accent p-5 text-accent-foreground transition-colors hover:bg-accent/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-6"
                                     >
                                         <h3 className="font-serif text-xl leading-snug font-semibold text-balance">
                                             {volume.title}
                                         </h3>
-                                        <ul className="mt-4 mb-6 space-y-2 text-sm">
+                                        <ul className="mt-4 mb-5 space-y-2 text-sm">
                                             {volume.lessons
                                                 .slice(0, 3)
                                                 .map((lesson) => (
@@ -72,7 +72,7 @@ export default function SiteHome({ volumes, reflections }: Props) {
                                                     </li>
                                                 ))}
                                         </ul>
-                                        <span className="mt-auto inline-flex items-center gap-1 text-sm font-semibold">
+                                        <span className="inline-flex items-center gap-1 text-sm font-semibold">
                                             {plural(
                                                 volume.lessons.length,
                                                 'lição',
@@ -83,6 +83,19 @@ export default function SiteHome({ volumes, reflections }: Props) {
                                                 aria-hidden
                                             />
                                         </span>
+                                        {volume.cover_cutout_url && (
+                                            <span className="-mx-5 mt-auto -mb-5 pt-6 sm:-mx-6 sm:-mb-6">
+                                                <img
+                                                    src={
+                                                        volume.cover_cutout_url
+                                                    }
+                                                    alt=""
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="h-40 w-full object-contain object-bottom dark:brightness-[.85]"
+                                                />
+                                            </span>
+                                        )}
                                     </Link>
                                 </li>
                             ))}

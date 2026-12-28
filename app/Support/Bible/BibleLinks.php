@@ -26,7 +26,16 @@ final class BibleLinks
 
     public static function link(string $html): string
     {
-        return self::transform($html, self::linkSequence(...));
+        $linked = self::transform($html, self::linkSequence(...));
+
+        // O botão é inline-block e o navegador quebra a linha antes e depois
+        // dele: a pontuação encostada vai junto, para o "(" não sobrar no fim
+        // de uma linha nem o ")" ou o ";" começar a outra.
+        return preg_replace(
+            '/(?:[(\[“‘«]|&quot;)*<button type="button" class="bible-ref"[^>]*>[^<]*<\/button>(?:[)\].,;:!?”’»…]|&quot;)*/u',
+            '<span class="bible-ref-group">$0</span>',
+            $linked,
+        ) ?? $linked;
     }
 
     /**
@@ -144,19 +153,10 @@ final class BibleLinks
                 continue;
             }
 
-            $label = $resolved[$index] ?? null;
-            $text = $label === null
+            $html .= ($resolved[$index] ?? null) === null
                 ? $piece
                 : '<button type="button" class="bible-ref" data-bible="'.$group.'" aria-haspopup="dialog">'.$piece.'</button>';
-
-            // O ";" seguinte fica junto da referência, para não começar uma
-            // linha sozinho (o botão é inline-block e quebra antes dele).
-            $separator = $pieces[$index + 1] ?? '';
-            $punctuation = rtrim($separator);
-
-            $html .= $punctuation === ''
-                ? $text.$separator
-                : '<span class="bible-ref-group">'.$text.$punctuation.'</span>'.substr($separator, strlen($punctuation));
+            $html .= $pieces[$index + 1] ?? '';
         }
 
         return $html;

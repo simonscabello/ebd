@@ -318,6 +318,6 @@
     }
 
     & .bible-ref {
-        @apply cursor-pointer rounded-sm font-medium text-primary underline decoration-primary/40 decoration-dotted underline-offset-4 hover:decoration-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none;
+        @apply cursor-pointer rounded-sm font-medium whitespace-normal text-primary underline decoration-primary/40 decoration-dotted underline-offset-4 hover:decoration-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none;
     }
 }
