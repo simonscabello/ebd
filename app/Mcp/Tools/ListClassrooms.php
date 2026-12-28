@@ -21,7 +21,7 @@ class ListClassrooms extends EbdTool
 
     protected string $title = 'Listar classes';
 
-    protected string $description = 'Lista as classes que você gerencia, com séries, número de alunos e o próximo encontro. Comece por aqui: o slug da classe é usado pelas outras ferramentas.';
+    protected string $description = 'Lista a Biblioteca oficial (onde ficam os estudos do site) e as classes que você gerencia, com séries, número de alunos e o próximo encontro. O slug é usado pelas ferramentas de estudos e de classes; as reflexões não precisam dele.';
 
     public function handle(Request $request): Response
     {

@@ -46,24 +46,33 @@ class EbdServer extends Server
     public int $defaultPaginationLength = 50;
 
     protected string $instructions = <<<'MARKDOWN'
-        Servidor do Didaché, o app das classes de ensino da igreja (Escola Bíblica Dominical,
-        discipulado e outros programas). Você age em nome da pessoa logada (professor,
-        coordenador ou administrador) e só enxerga as classes que ela gerencia.
+        Servidor da Didaché, um site de estudos bíblicos e reflexões aberto a qualquer pessoa.
+        Você age em nome da pessoa logada, com as permissões dela. Classes, alunos e encontros
+        são uma parte secundária: só trate deles quando a pessoa pedir.
 
-        Como trabalhar:
-        - Comece com list_classrooms para saber as classes (use o slug nas outras ferramentas).
-        - Nomes de alunos podem ser ambíguos: se uma ferramenta devolver candidatos, pergunte à
-          pessoa qual é o certo e use o id.
-        - Datas sempre em AAAA-MM-DD, no fuso da igreja. Cada classe se reúne num dia da semana e pertence a um programa (veja list_classrooms); encontros em datas fora desse dia são recusados.
-        - A classe tem uma lição atual, que fica quantos encontros precisar. Para trocar, use
-          set_current_lesson; quando terminar, advance_lesson (ou finish_meeting com continues=false).
-          A agenda não é planejada: só o próximo encontro existe adiantado, com a lição atual.
-        - Lições criadas ou editadas por aqui ficam como rascunho. Publicar (o que avisa a
-          classe inteira por notificação) é sempre feito pela pessoa no app; ofereça o link.
-        - Reflexões (save_reflection) são o blog público do dono do site. Essas podem ser publicadas
-          por aqui, quando a pessoa pedir; mostre o texto formatado e a capa antes.
-        - Antes de alterar dados que a pessoa não pediu explicitamente, confirme com ela.
-        - Toda alteração fica registrada em nome da pessoa.
+        Reflexões (o blog do dono do site; só a conta dele tem estas ferramentas):
+        - Use list_reflections e save_reflection direto, sem passar pelas classes.
+        - Podem ser publicadas por aqui, quando a pessoa pedir; mostre o texto formatado e a capa antes.
+
+        Estudos (nas ferramentas, "lição" é o mesmo que estudo):
+        - Os estudos do site ficam na "Biblioteca oficial": pegue o slug dela em list_classrooms.
+          Uma classe pode ter cópia da mesma série; se a pessoa não falar da classe, use a biblioteca.
+          Se a biblioteca não aparecer na lista, use a classe que a pessoa indicar.
+        - O que você cria ou edita fica como rascunho. Num estudo publicado, só a capa muda por aqui.
+        - Publicar é sempre feito pela pessoa, no site; ofereça o link (edit_url). Numa classe,
+          publicar avisa os alunos por notificação.
+
+        Classes:
+        - Cada uma se reúne num dia da semana; encontros em outro dia são recusados.
+        - A lição atual fica quantos encontros precisar. Para trocar, use set_current_lesson; quando
+          terminar, advance_lesson (ou finish_meeting com continues=false). A agenda não é planejada:
+          só o próximo encontro existe adiantado, com a lição atual.
+        - Se uma ferramenta devolver mais de um aluno com o nome, pergunte qual é e use o id.
+
+        Sempre:
+        - Datas em AAAA-MM-DD, no fuso da igreja da classe.
+        - Antes de alterar algo que a pessoa não pediu explicitamente, confirme com ela.
+        - As alterações ficam registradas em nome da pessoa.
     MARKDOWN;
 
     protected array $tools = [
