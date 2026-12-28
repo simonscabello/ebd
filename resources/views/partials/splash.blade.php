@@ -79,10 +79,8 @@
         display: block;
         margin-top: 1rem;
         font-style: normal;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        font-size: 0.875rem;
+        font-weight: 500;
         color: var(--primary, #0e5e44);
     }
 
@@ -148,7 +146,7 @@
         padding: 0.7rem 1.4rem;
         font: inherit;
         font-weight: 600;
-        color: #fff;
+        color: var(--primary-foreground, #fff);
         background: var(--primary, #0e5e44);
         cursor: pointer;
     }

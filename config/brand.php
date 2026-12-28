@@ -10,11 +10,11 @@ return [
     'tagline' => 'Ensino bíblico em comunidade',
     // Quem escreve os estudos e as reflexões do site.
     'author' => 'Simon Scabello',
-    // Cores do navegador e do app instalado: a paleta do app (verde sálvia e papel).
-    'theme_color' => '#2f5f53',
+    // Cores do navegador e do app instalado: o mesmo verde do fundo do ícone.
+    'theme_color' => '#0e5e44',
     // No app instalado (Android), o fundo do manifesto também pinta a barra de navegação
     // do sistema. Mesma cor da barra de status: fica certo no tema claro e no escuro.
-    'background_color' => '#2f5f53',
+    'background_color' => '#0e5e44',
 
     // "Apoie a Didaché": o app é gratuito e mantido por ofertas voluntárias via Pix.
     // Chave aleatória; nome (até 25) e cidade (até 15) vão no QR Code, sem acento.
