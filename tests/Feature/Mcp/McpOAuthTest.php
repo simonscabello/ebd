@@ -97,12 +97,19 @@ class McpOAuthTest extends TestCase
             ->get("/oauth/authorize?{$query}")
             ->assertOk()
             ->assertSee('Conectar Claude')
+            ->assertDontSee('publicar reflexões')
+            ->assertSee('Permitir acesso');
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get("/oauth/authorize?{$query}")
+            ->assertOk()
+            ->assertSee('publicar reflexões')
             ->assertSee('Permitir acesso');
 
         $this->actingAs(User::factory()->studentOf($classroom)->create())
             ->get("/oauth/authorize?{$query}")
             ->assertOk()
-            ->assertSee('só para professores e administradores')
+            ->assertSee('Sua conta não pode conectar')
             ->assertDontSee('Permitir acesso');
     }
 
