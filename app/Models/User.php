@@ -416,11 +416,14 @@ class User extends Authenticatable implements OAuthenticatable
     }
 
     /**
-     * Aluno de ao menos uma classe.
+     * Aluno de ao menos uma classe ativa. Quem era aluno de uma classe
+     * desativada é leitor do site: ninguém pede os dados de aluno a ele.
      */
     public function isStudentAnywhere(): bool
     {
-        return in_array(ClassroomRole::Student, $this->classroomRoles(), true);
+        $studentOf = array_keys($this->classroomRoles(), ClassroomRole::Student, true);
+
+        return $studentOf !== [] && Classroom::query()->active()->whereKey($studentOf)->exists();
     }
 
     /**

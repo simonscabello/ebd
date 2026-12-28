@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\Classroom;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -45,7 +46,9 @@ class ProfileUpdateTest extends TestCase
 
     public function test_saving_without_the_class_fields_keeps_what_was_stored(): void
     {
-        $user = User::factory()->create(['phone' => '27999990000', 'birth_date' => '1990-05-10']);
+        // Quem era aluno de uma classe desativada: os campos somem e não são exigidos.
+        $user = User::factory()->studentOf(Classroom::factory()->inactive()->create())
+            ->create(['phone' => '27999990000', 'birth_date' => '1990-05-10']);
 
         $this->actingAs($user)
             ->patch(route('profile.update'), ['name' => 'Outro nome', 'email' => $user->email])

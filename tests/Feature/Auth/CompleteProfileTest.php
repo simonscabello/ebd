@@ -95,6 +95,19 @@ class CompleteProfileTest extends TestCase
         $this->actingAs($student)->get('/completar-cadastro')->assertRedirect(route('home'));
     }
 
+    public function test_former_student_of_an_inactive_classroom_is_not_asked_for_student_data(): void
+    {
+        $this->classroom->update(['is_active' => false]);
+        $former = User::factory()->managed()->studentOf($this->classroom)->create();
+
+        $this->actingAs($former)->get('/')->assertOk();
+        $this->actingAs($former)->get('/completar-cadastro')->assertRedirect(route('home'));
+        $this->actingAs($former)->get('/conta/perfil')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('isStudent', false)
+                ->where('auth.user.has_active_classroom', false));
+    }
+
     public function test_student_with_password_but_missing_data_fills_only_the_data(): void
     {
         $student = User::factory()->studentOf($this->classroom)->create(['birth_date' => null, 'gender' => null]);
