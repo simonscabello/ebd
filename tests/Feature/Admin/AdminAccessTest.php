@@ -31,7 +31,7 @@ class AdminAccessTest extends TestCase
         $teacher = User::factory()->teacherOf(Classroom::factory()->create())->create();
 
         $this->actingAs($teacher)->get('/admin')->assertOk();
-        $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk();
+        $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertRedirect(route('owner.library.index'));
     }
 
     public function test_teachers_also_get_my_week_in_the_navigation(): void

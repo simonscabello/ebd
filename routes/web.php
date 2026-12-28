@@ -15,7 +15,6 @@ use App\Http\Controllers\MaterialFileController;
 use App\Http\Controllers\MyProgressController;
 use App\Http\Controllers\MyWeekController;
 use App\Http\Controllers\Owner;
-use App\Http\Controllers\PodcastController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReadingCheckinController;
 use App\Http\Controllers\ReflectionController;
@@ -113,11 +112,6 @@ Route::get('licoes/{lesson:slug}/capa', LessonCoverController::class)
     ->middleware('throttle:covers')
     ->name('lessons.cover');
 
-// Podcast da igreja: o endereço que se cadastra no Spotify for Creators.
-Route::get('igrejas/{church:slug}/podcast.xml', PodcastController::class)
-    ->middleware('throttle:library')
-    ->name('churches.podcast');
-
 // Link pessoal de acesso dos alunos: /entrar#token (ver AccessLinkController).
 Route::get('entrar', [AccessLinkController::class, 'show'])->name('access-link.show');
 Route::post('entrar', [AccessLinkController::class, 'store'])
@@ -163,7 +157,7 @@ Route::middleware(['auth', 'can:own-platform'])
     ->prefix('dono')
     ->name('owner.')
     ->group(function () {
-        Route::redirect('/', '/dono/igrejas');
+        Route::redirect('/', '/dono/biblioteca');
         Route::get('igrejas', [Owner\ChurchController::class, 'index'])->name('churches.index');
         Route::get('biblioteca', [Owner\LibraryController::class, 'index'])->name('library.index');
         Route::put('igrejas/{church}', [Owner\ChurchController::class, 'update'])->name('churches.update');

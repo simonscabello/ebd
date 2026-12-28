@@ -20,20 +20,15 @@ import {
     update,
 } from '@/routes/admin/series';
 import { changes } from '@/routes/admin/series';
-import { store as storeVersion } from '@/routes/admin/series/versions';
+import { index as studiesIndex } from '@/routes/owner/library';
 import type { Classroom, Series } from '@/types';
-
-type OfficialVersions = {
-    next_version: number;
-    versions: { version: number; notes: string | null; created_at: string }[];
-};
 
 type Props = {
     series: Series | null;
     classrooms: Classroom[];
     defaultClassroomId: number | null;
-    /** Estudo da biblioteca oficial, visto pelo dono. */
-    official: OfficialVersions | null;
+    /** Estudo aberto do autor: sem classe nem datas. */
+    isOpenStudy: boolean;
     /** Cópia de estudo oficial com versão nova publicada. */
     update_available: { from: number; to: number } | null;
 };
@@ -42,7 +37,7 @@ export default function SeriesForm({
     series,
     classrooms,
     defaultClassroomId,
-    official,
+    isOpenStudy,
     update_available,
 }: Props) {
     const confirm = useConfirm();
@@ -72,41 +67,54 @@ export default function SeriesForm({
             <Page>
                 <PageHeader
                     breadcrumbs={
-                        series?.classroom
+                        isOpenStudy
                             ? [
                                   {
-                                      title: series.classroom.name,
-                                      href: classroomPage.url(
-                                          series.classroom.slug,
-                                      ),
+                                      title: 'Estudos',
+                                      href: studiesIndex.url(),
                                   },
-                                  {
-                                      title: 'Lições',
-                                      href: classroomLessons.url(
-                                          series.classroom.slug,
-                                      ),
-                                  },
-                                  { title: 'Editar série' },
+                                  { title: series?.title ?? 'Nova série' },
                               ]
-                            : [
-                                  {
-                                      title: 'Visão geral',
-                                      href: dashboard.url(),
-                                  },
-                                  { title: 'Séries', href: seriesIndex.url() },
-                                  { title: series ? 'Editar' : 'Nova' },
-                              ]
+                            : series?.classroom
+                              ? [
+                                    {
+                                        title: series.classroom.name,
+                                        href: classroomPage.url(
+                                            series.classroom.slug,
+                                        ),
+                                    },
+                                    {
+                                        title: 'Lições',
+                                        href: classroomLessons.url(
+                                            series.classroom.slug,
+                                        ),
+                                    },
+                                    { title: 'Editar série' },
+                                ]
+                              : [
+                                    {
+                                        title: 'Visão geral',
+                                        href: dashboard.url(),
+                                    },
+                                    {
+                                        title: 'Séries',
+                                        href: seriesIndex.url(),
+                                    },
+                                    { title: series ? 'Editar' : 'Nova' },
+                                ]
                     }
                     title={series ? 'Editar série' : 'Nova série'}
                     description={
-                        series
-                            ? `Classe ${series.classroom?.name}`
-                            : 'Ex.: "Jornada dos Milagres de Jesus", "Filipenses".'
+                        isOpenStudy
+                            ? undefined
+                            : series
+                              ? `Classe ${series.classroom?.name}`
+                              : 'Ex.: "Jornada dos Milagres de Jesus", "Filipenses".'
                     }
                 />
 
                 <form noValidate onSubmit={submit} className="space-y-6">
-                    {!series && (
+                    {!series && !isOpenStudy && (
                         <Field
                             label="Classe"
                             htmlFor="classroom_id"
@@ -160,36 +168,38 @@ export default function SeriesForm({
                         />
                     </Field>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <Field
-                            label="Início"
-                            htmlFor="starts_on"
-                            error={errors.starts_on}
-                        >
-                            <Input
-                                id="starts_on"
-                                type="date"
-                                value={data.starts_on}
-                                onChange={(e) =>
-                                    setData('starts_on', e.target.value)
-                                }
-                            />
-                        </Field>
-                        <Field
-                            label="Término"
-                            htmlFor="ends_on"
-                            error={errors.ends_on}
-                        >
-                            <Input
-                                id="ends_on"
-                                type="date"
-                                value={data.ends_on}
-                                onChange={(e) =>
-                                    setData('ends_on', e.target.value)
-                                }
-                            />
-                        </Field>
-                    </div>
+                    {!isOpenStudy && (
+                        <div className="grid gap-6 sm:grid-cols-2">
+                            <Field
+                                label="Início"
+                                htmlFor="starts_on"
+                                error={errors.starts_on}
+                            >
+                                <Input
+                                    id="starts_on"
+                                    type="date"
+                                    value={data.starts_on}
+                                    onChange={(e) =>
+                                        setData('starts_on', e.target.value)
+                                    }
+                                />
+                            </Field>
+                            <Field
+                                label="Término"
+                                htmlFor="ends_on"
+                                error={errors.ends_on}
+                            >
+                                <Input
+                                    id="ends_on"
+                                    type="date"
+                                    value={data.ends_on}
+                                    onChange={(e) =>
+                                        setData('ends_on', e.target.value)
+                                    }
+                                />
+                            </Field>
+                        </div>
+                    )}
 
                     <div className="flex items-center justify-between gap-3">
                         {series ? (
@@ -234,99 +244,8 @@ export default function SeriesForm({
                         update={update_available}
                     />
                 )}
-
-                {series && official && (
-                    <OfficialLibraryVersions
-                        seriesId={series.id}
-                        official={official}
-                    />
-                )}
             </Page>
         </>
-    );
-}
-
-/**
- * Biblioteca oficial: publicar a próxima versão (o retrato que as igrejas
- * copiam) e ver as anteriores. Só as lições publicadas entram.
- */
-function OfficialLibraryVersions({
-    seriesId,
-    official,
-}: {
-    seriesId: number;
-    official: OfficialVersions;
-}) {
-    const form = useForm({ notes: '' });
-
-    return (
-        <section className="mt-10 space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
-            <div>
-                <h2 className="font-serif text-lg font-semibold">
-                    Biblioteca oficial
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                    Publicar uma versão tira um retrato das lições publicadas.
-                    As igrejas copiam a versão mais recente; quem já copiou vê o
-                    aviso de versão nova. A cópia leva também os blocos e
-                    materiais do professor: não cole versículos da NAA nem
-                    trechos da revista.
-                </p>
-            </div>
-
-            <form
-                className="space-y-3"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    form.post(storeVersion.url(seriesId), {
-                        preserveScroll: true,
-                        onSuccess: () => form.reset(),
-                    });
-                }}
-            >
-                <Field
-                    label="O que mudou (opcional)"
-                    htmlFor="version-notes"
-                    error={
-                        form.errors.notes ??
-                        (form.errors as Record<string, string>).version
-                    }
-                >
-                    <Textarea
-                        id="version-notes"
-                        value={form.data.notes}
-                        onChange={(event) =>
-                            form.setData('notes', event.target.value)
-                        }
-                        rows={2}
-                    />
-                </Field>
-                <Button type="submit" disabled={form.processing}>
-                    {form.processing && <Spinner />}
-                    Publicar versão {official.next_version}
-                </Button>
-            </form>
-
-            {official.versions.length > 0 && (
-                <ul className="divide-y text-sm">
-                    {official.versions.map((item) => (
-                        <li key={item.version} className="py-2">
-                            <span className="font-medium">
-                                Versão {item.version}
-                            </span>{' '}
-                            <span className="text-muted-foreground">
-                                · {item.created_at}
-                            </span>
-                            {item.notes && (
-                                <p className="text-muted-foreground">
-                                    {item.notes}
-                                </p>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </section>
     );
 }
 

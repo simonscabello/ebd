@@ -38,6 +38,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { meetingWords } from '@/lib/meeting-words';
 import { destroy, status as changeStatus } from '@/routes/admin/lessons';
+import { index as studiesIndex } from '@/routes/owner/library';
 import type {
     ClassMeeting,
     Classroom,
@@ -88,6 +89,8 @@ type Props = {
     weekdays: Option<number>[];
     blockKinds: BlockKindOption[];
     audio: LessonAudioManage;
+    /** Estudo aberto do autor: sem classe nem encontros. */
+    isOpenStudy: boolean;
 };
 
 const transitionButtons: Record<
@@ -117,6 +120,7 @@ export default function EditLesson({
     weekdays,
     blockKinds,
     audio,
+    isOpenStudy,
 }: Props) {
     const confirm = useConfirm();
     const words = meetingWords(lesson.classroom);
@@ -157,20 +161,32 @@ export default function EditLesson({
             <Page>
                 <Breadcrumbs
                     items={[
-                        {
-                            title: lesson.classroom.name,
-                            href: classroomPage.url(lesson.classroom.slug),
-                        },
-                        {
-                            title: 'Lições',
-                            href: classroomLessons.url(lesson.classroom.slug),
-                        },
+                        ...(isOpenStudy
+                            ? [{ title: 'Estudos', href: studiesIndex.url() }]
+                            : [
+                                  {
+                                      title: lesson.classroom.name,
+                                      href: classroomPage.url(
+                                          lesson.classroom.slug,
+                                      ),
+                                  },
+                                  {
+                                      title: 'Lições',
+                                      href: classroomLessons.url(
+                                          lesson.classroom.slug,
+                                      ),
+                                  },
+                              ]),
                         { title: lesson.title },
                     ]}
                 />
                 <header className="mb-6">
                     <p className="text-sm text-muted-foreground">
-                        Classe {lesson.classroom.name}
+                        {isOpenStudy
+                            ? series.find(
+                                  (item) => item.id === lesson.series_id,
+                              )?.title
+                            : `Classe ${lesson.classroom.name}`}
                     </p>
                     <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-balance">
                         {lesson.number ? `Lição ${lesson.number} — ` : ''}
@@ -210,8 +226,9 @@ export default function EditLesson({
                     </div>
                     {lesson.status === 'draft' && (
                         <p className="mt-3 rounded-xl bg-warning-soft p-3 text-sm text-warning-foreground">
-                            Rascunho: só professores da classe conseguem ver.
-                            Publique quando estiver pronta para os alunos.
+                            {isOpenStudy
+                                ? 'Rascunho: só você consegue ver. Publique quando estiver pronta.'
+                                : 'Rascunho: só professores da classe conseguem ver. Publique quando estiver pronta para os alunos.'}
                         </p>
                     )}
                 </header>
@@ -225,10 +242,14 @@ export default function EditLesson({
                         ...(audio.enabled || audio.file
                             ? [{ id: 'audio', label: 'Áudio' }]
                             : []),
-                        {
-                            id: 'domingos',
-                            label: `${words.Many} (${lesson.meetings.length})`,
-                        },
+                        ...(isOpenStudy
+                            ? []
+                            : [
+                                  {
+                                      id: 'domingos',
+                                      label: `${words.Many} (${lesson.meetings.length})`,
+                                  },
+                              ]),
                         {
                             id: 'blocos',
                             label: `Aprofundamento (${lesson.blocks.length})`,
@@ -257,6 +278,7 @@ export default function EditLesson({
                             authors={authors}
                             slugLocked={lesson.slug_locked}
                             vacation={lesson.classroom.vacation}
+                            isOpenStudy={isOpenStudy}
                             initial={{
                                 classroom_id: lesson.classroom.id,
                                 series_id: lesson.series_id,
@@ -280,7 +302,7 @@ export default function EditLesson({
                             storeUrl={storeCover.url(lesson.id)}
                             destroyUrl={removeCover.url(lesson.id)}
                             coverUrl={lesson.cover_url}
-                            hint="Imagem quadrada de pelo menos 600 × 600 px (JPEG, PNG ou WebP). Aparece no Início, na página da lição, no episódio do podcast e na prévia do link da lição pública."
+                            hint="Imagem quadrada de pelo menos 600 × 600 px (JPEG, PNG ou WebP). Aparece no Início, na página da lição e na prévia do link da lição pública."
                         />
                     </Section>
 
@@ -289,7 +311,7 @@ export default function EditLesson({
                             id="audio"
                             title="Áudio do estudo"
                             icon={<AudioLines />}
-                            description="Narração do estudo para a classe ouvir no celular. Gerada uma vez; depois de editar o estudo, regenere."
+                            description="Narração do estudo para ouvir no celular. Gerada uma vez; depois de editar o estudo, regenere."
                         >
                             <LessonAudioManager
                                 lessonId={lesson.id}
@@ -298,58 +320,62 @@ export default function EditLesson({
                         </Section>
                     )}
 
-                    <Section
-                        id="domingos"
-                        title={`${words.Many} desta lição`}
-                        icon={<CalendarCheck />}
-                        description={`Uma lição pode ocupar mais de um ${words.one}. As datas ficam em ${words.Many}, na página da classe.`}
-                    >
-                        {lesson.meetings.length > 0 ? (
-                            <ul className="divide-y rounded-2xl border bg-card">
-                                {lesson.meetings.map((meeting, index) => (
-                                    <li key={meeting.id}>
-                                        <Link
-                                            href={meeting.url}
-                                            className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-muted/50"
-                                        >
-                                            <span className="first-letter:uppercase">
-                                                {meeting.date_label}
-                                                {lesson.meetings.length > 1 &&
-                                                    ` · ${words.one} ${index + 1} de ${lesson.meetings.length}`}
-                                            </span>
-                                            <MeetingStatusBadge
-                                                status={meeting.status}
-                                                label={meeting.status_label}
-                                            />
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
-                                {lesson.forecast_label
-                                    ? `Previsão: ${lesson.forecast_label}. A data anda sozinha se a lição atual ganhar mais ${words.many}.`
-                                    : `Esta lição ainda não está em nenhum ${words.one}.`}
-                            </p>
-                        )}
-                        <Button asChild variant="outline" className="mt-3">
-                            <Link href={lesson.meetings_url}>
-                                <CalendarDays /> Abrir {words.Many}
-                            </Link>
-                        </Button>
-                    </Section>
+                    {!isOpenStudy && (
+                        <Section
+                            id="domingos"
+                            title={`${words.Many} desta lição`}
+                            icon={<CalendarCheck />}
+                            description={`Uma lição pode ocupar mais de um ${words.one}. As datas ficam em ${words.Many}, na página da classe.`}
+                        >
+                            {lesson.meetings.length > 0 ? (
+                                <ul className="divide-y rounded-2xl border bg-card">
+                                    {lesson.meetings.map((meeting, index) => (
+                                        <li key={meeting.id}>
+                                            <Link
+                                                href={meeting.url}
+                                                className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-muted/50"
+                                            >
+                                                <span className="first-letter:uppercase">
+                                                    {meeting.date_label}
+                                                    {lesson.meetings.length >
+                                                        1 &&
+                                                        ` · ${words.one} ${index + 1} de ${lesson.meetings.length}`}
+                                                </span>
+                                                <MeetingStatusBadge
+                                                    status={meeting.status}
+                                                    label={meeting.status_label}
+                                                />
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                                    {lesson.forecast_label
+                                        ? `Previsão: ${lesson.forecast_label}. A data anda sozinha se a lição atual ganhar mais ${words.many}.`
+                                        : `Esta lição ainda não está em nenhum ${words.one}.`}
+                                </p>
+                            )}
+                            <Button asChild variant="outline" className="mt-3">
+                                <Link href={lesson.meetings_url}>
+                                    <CalendarDays /> Abrir {words.Many}
+                                </Link>
+                            </Button>
+                        </Section>
+                    )}
 
                     <Section
                         id="blocos"
                         title="Aprofundamento"
                         icon={<Layers />}
-                        description="Roteiro, contexto histórico, teologia, curiosidades, conceitos e notas de precisão. Marque o que é só do professor."
+                        description={`Roteiro, contexto histórico, teologia, curiosidades, conceitos e notas de precisão. Marque o que é só ${isOpenStudy ? 'seu' : 'do professor'}.`}
                     >
                         <BlocksManager
                             lessonId={lesson.id}
                             blocks={lesson.blocks}
                             kinds={blockKinds}
                             weekdays={weekdays}
+                            isOpenStudy={isOpenStudy}
                         />
                     </Section>
 
@@ -357,13 +383,14 @@ export default function EditLesson({
                         id="leituras"
                         title="Leituras da semana"
                         icon={<CalendarDays />}
-                        description="Uma leitura por dia ajuda a turma a chegar preparada."
+                        description="Uma leitura por dia para chegar preparado ao estudo."
                     >
                         <ReadingsManager
                             lessonId={lesson.id}
                             classroomId={lesson.classroom.id}
                             readings={lesson.readings}
                             weekdays={weekdays}
+                            isOpenStudy={isOpenStudy}
                         />
                     </Section>
 
@@ -377,6 +404,7 @@ export default function EditLesson({
                             lessonId={lesson.id}
                             materials={lesson.materials}
                             types={materialTypes}
+                            isOpenStudy={isOpenStudy}
                         />
                     </Section>
 

@@ -88,7 +88,7 @@ class CompleteProfileTest extends TestCase
         $visitor = User::factory()->create(['birth_date' => null, 'gender' => null]);
 
         $this->actingAs($teacher)->get('/admin')->assertOk();
-        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($admin)->get('/dono/biblioteca')->assertOk();
         $this->actingAs($student)->get('/minha-semana')->assertOk();
         $this->actingAs($visitor)->get('/')->assertOk();
 

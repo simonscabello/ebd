@@ -95,6 +95,21 @@ final class OfficialLibrary
         return (bool) $classroom->church->is_official;
     }
 
+    /** O id é o da turma interna dos estudos? (null: nenhuma turma escolhida) */
+    public static function isOfficialId(?int $classroomId): bool
+    {
+        return $classroomId !== null
+            && Classroom::query()->whereKey($classroomId)->whereRelation('church', 'is_official', true)->exists();
+    }
+
+    /** Lista de lições na gestão: os estudos do dono têm área própria. */
+    public static function lessonsUrl(Classroom $classroom): string
+    {
+        return self::isOfficial($classroom)
+            ? route('owner.library.index')
+            : route('admin.classrooms.lessons', $classroom);
+    }
+
     private static function firstClassroom(Church $church): ?Classroom
     {
         return Classroom::query()->where('church_id', $church->id)->orderBy('id')->first();

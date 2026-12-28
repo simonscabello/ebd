@@ -3,6 +3,7 @@ import { LessonForm } from '@/components/admin/lesson-form';
 import { Page, PageHeader } from '@/components/page';
 import { dashboard } from '@/routes/admin';
 import { index as lessonsIndex } from '@/routes/admin/lessons';
+import { index as studiesIndex } from '@/routes/owner/library';
 import type { Classroom, Option, Series } from '@/types';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
         series_id: number | null;
     };
     visibilities: Option[];
+    isOpenStudy: boolean;
 };
 
 export default function CreateLesson({
@@ -20,17 +22,31 @@ export default function CreateLesson({
     series,
     defaults,
     visibilities,
+    isOpenStudy,
 }: Props) {
     return (
         <>
             <Head title="Nova lição" />
             <Page>
                 <PageHeader
-                    breadcrumbs={[
-                        { title: 'Visão geral', href: dashboard.url() },
-                        { title: 'Lições', href: lessonsIndex.url() },
-                        { title: 'Nova' },
-                    ]}
+                    breadcrumbs={
+                        isOpenStudy
+                            ? [
+                                  {
+                                      title: 'Estudos',
+                                      href: studiesIndex.url(),
+                                  },
+                                  { title: 'Nova lição' },
+                              ]
+                            : [
+                                  {
+                                      title: 'Visão geral',
+                                      href: dashboard.url(),
+                                  },
+                                  { title: 'Lições', href: lessonsIndex.url() },
+                                  { title: 'Nova' },
+                              ]
+                    }
                     title="Nova lição"
                     description="A lição começa como rascunho. Depois você adiciona leituras, blocos de aprofundamento e materiais e publica."
                 />
@@ -38,6 +54,7 @@ export default function CreateLesson({
                     classrooms={classrooms}
                     series={series}
                     visibilities={visibilities}
+                    isOpenStudy={isOpenStudy}
                     initial={{
                         classroom_id: defaults.classroom_id,
                         series_id: defaults.series_id,

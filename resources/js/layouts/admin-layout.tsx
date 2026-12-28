@@ -1,12 +1,13 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
-    Building2,
+    BookOpen,
     Check,
     ChevronDown,
     Church as ChurchIcon,
     Library,
     Menu,
+    PenLine,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -39,18 +40,21 @@ import {
     show as classroomPage,
 } from '@/routes/admin/classrooms';
 import { index as libraryIndex } from '@/routes/admin/library';
-import { index as churchesIndex } from '@/routes/owner/churches';
+import { index as studiesIndex } from '@/routes/owner/library';
+import { index as reflectionsIndex } from '@/routes/owner/reflections';
 
 /**
  * Área de gestão (backoffice): casca própria, separada do app de estudo.
  *
- * Igreja → classe → o resto: as classes ficam sempre à vista (barra lateral
+ * Para o dono do site, só os estudos e as reflexões dele. Para professores e
+ * coordenadores, igreja → classe → o resto: as classes ficam sempre à vista (barra lateral
  * no computador, botões no topo do celular) e cada uma tem as abas Visão
  * geral, Lições, Alunos e Ajustes. Abaixo, a biblioteca oficial e os dados
  * da igreja, como apoio.
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const isOwner = usePage().props.auth.user?.is_owner;
 
     return (
         // Sem menu inferior na gestão: nada precisa reservar espaço para ele.
@@ -79,39 +83,46 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                             </span>
                         </Link>
                         <div className="flex items-center gap-1">
-                            <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-                                <DialogTrigger asChild>
-                                    <button
-                                        type="button"
-                                        className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                        aria-label="Abrir o menu da gestão"
-                                    >
-                                        <Menu className="size-5" />
-                                    </button>
-                                </DialogTrigger>
-                                <DialogContent
-                                    className="top-0 left-0 h-svh max-w-[19rem] translate-x-0 translate-y-0 content-start gap-0 overflow-y-auto rounded-none border-0 border-r p-0 sm:max-w-[19rem]"
-                                    aria-describedby={undefined}
+                            {/* O menu do dono cabe inteiro nos botões abaixo do topo. */}
+                            {!isOwner && (
+                                <Dialog
+                                    open={menuOpen}
+                                    onOpenChange={setMenuOpen}
                                 >
-                                    <DialogTitle className="sr-only">
-                                        Menu da gestão
-                                    </DialogTitle>
-                                    {/* Fecha ao escolher um destino. */}
-                                    <div
-                                        onClick={(event) =>
-                                            (
-                                                event.target as HTMLElement
-                                            ).closest('a') && setMenuOpen(false)
-                                        }
+                                    <DialogTrigger asChild>
+                                        <button
+                                            type="button"
+                                            className="flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                            aria-label="Abrir o menu da gestão"
+                                        >
+                                            <Menu className="size-5" />
+                                        </button>
+                                    </DialogTrigger>
+                                    <DialogContent
+                                        className="top-0 left-0 h-svh max-w-[19rem] translate-x-0 translate-y-0 content-start gap-0 overflow-y-auto rounded-none border-0 border-r p-0 sm:max-w-[19rem]"
+                                        aria-describedby={undefined}
                                     >
-                                        <AdminNav />
-                                    </div>
-                                </DialogContent>
-                            </Dialog>
+                                        <DialogTitle className="sr-only">
+                                            Menu da gestão
+                                        </DialogTitle>
+                                        {/* Fecha ao escolher um destino. */}
+                                        <div
+                                            onClick={(event) =>
+                                                (
+                                                    event.target as HTMLElement
+                                                ).closest('a') &&
+                                                setMenuOpen(false)
+                                            }
+                                        >
+                                            <AdminNav />
+                                        </div>
+                                    </DialogContent>
+                                </Dialog>
+                            )}
                             <UserMenu inAdmin />
                         </div>
                     </div>
-                    <ClassChips />
+                    <NavChips />
                 </header>
 
                 <main id="conteudo" className="flex-1 pb-16">
@@ -122,6 +133,29 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <MiniAudioPlayer />
         </div>
     );
+}
+
+/** O menu do dono: o que ele publica no site. */
+function useOwnerItems() {
+    const { currentUrl } = useCurrentUrl();
+
+    return [
+        {
+            title: 'Estudos',
+            href: studiesIndex.url(),
+            icon: BookOpen,
+            // Editar uma lição ou série abre pelas telas de /admin.
+            active: [studiesIndex.url(), '/admin/licoes', '/admin/series'].some(
+                (path) => currentUrl.startsWith(path),
+            ),
+        },
+        {
+            title: 'Reflexões',
+            href: reflectionsIndex.url(),
+            icon: PenLine,
+            active: currentUrl.startsWith(reflectionsIndex.url()),
+        },
+    ];
 }
 
 /** Endereço da página da classe (ou de dentro dela) que está aberta. */
@@ -164,6 +198,8 @@ function NavItem({
 /** Menu da gestão: o mesmo na barra lateral e na gaveta do celular. */
 function AdminNav() {
     const { auth, church, adminClassrooms } = usePage().props;
+    const isOwner = auth.user?.is_owner;
+    const ownerItems = useOwnerItems();
     const { currentUrl } = useCurrentUrl();
     const isClassroom = useClassroomActive();
     const starts = (path: string) => currentUrl.startsWith(path);
@@ -182,57 +218,63 @@ function AdminNav() {
                     <span className="text-[15px] font-semibold tracking-tight">
                         Gestão
                     </span>
-                    <ChurchMenu />
+                    {!isOwner && <ChurchMenu />}
                 </span>
             </div>
 
-            <div className="flex items-center justify-between px-3 pt-1 pb-1">
-                <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    Classes
-                </p>
-                <Link
-                    href={classroomsIndex.url()}
-                    className="rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                    Todas
-                </Link>
-            </div>
-            {adminClassrooms.map((classroom) => (
-                <NavItem
-                    key={classroom.slug}
-                    href={classroomPage.url(classroom.slug)}
-                    active={isClassroom(classroom.slug)}
-                >
-                    {classroom.name}
-                </NavItem>
-            ))}
+            {isOwner ? (
+                ownerItems.map((item) => (
+                    <NavItem
+                        key={item.href}
+                        href={item.href}
+                        icon={item.icon}
+                        active={item.active}
+                    >
+                        {item.title}
+                    </NavItem>
+                ))
+            ) : (
+                <>
+                    <div className="flex items-center justify-between px-3 pt-1 pb-1">
+                        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                            Classes
+                        </p>
+                        <Link
+                            href={classroomsIndex.url()}
+                            className="rounded text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            Todas
+                        </Link>
+                    </div>
+                    {adminClassrooms.map((classroom) => (
+                        <NavItem
+                            key={classroom.slug}
+                            href={classroomPage.url(classroom.slug)}
+                            active={isClassroom(classroom.slug)}
+                        >
+                            {classroom.name}
+                        </NavItem>
+                    ))}
 
-            <div className="h-4" />
-            <NavItem
-                href={libraryIndex.url()}
-                icon={Library}
-                active={starts(libraryIndex.url())}
-            >
-                Biblioteca oficial
-            </NavItem>
+                    <div className="h-4" />
+                    <NavItem
+                        href={libraryIndex.url()}
+                        icon={Library}
+                        active={starts(libraryIndex.url())}
+                    >
+                        Biblioteca oficial
+                    </NavItem>
+                </>
+            )}
 
             <div className="mt-auto flex flex-col gap-1 pt-6">
-                {church.can_edit && (
+                {!isOwner && church.can_edit && (
                     <NavItem
                         href={churchEdit.url()}
                         icon={ChurchIcon}
                         active={currentUrl === churchEdit.url()}
                     >
                         Dados da igreja
-                    </NavItem>
-                )}
-                {auth.user?.is_owner && (
-                    <NavItem
-                        href={churchesIndex.url()}
-                        icon={Building2}
-                        active={starts('/dono')}
-                    >
-                        Dono
                     </NavItem>
                 )}
                 <NavItem href={home.url()} icon={ArrowLeft} active={false}>
@@ -247,39 +289,43 @@ function AdminNav() {
     );
 }
 
-/** Celular: as classes como botões logo abaixo do topo. */
-function ClassChips() {
-    const { adminClassrooms } = usePage().props;
+/** Celular: o menu do dono ou as classes, como botões logo abaixo do topo. */
+function NavChips() {
+    const { auth, adminClassrooms } = usePage().props;
     const isClassroom = useClassroomActive();
+    const ownerItems = useOwnerItems();
+    const items = auth.user?.is_owner
+        ? ownerItems
+        : adminClassrooms.map((classroom) => ({
+              title: classroom.name,
+              href: classroomPage.url(classroom.slug),
+              active: isClassroom(classroom.slug),
+          }));
 
-    if (adminClassrooms.length === 0) {
+    if (items.length === 0) {
         return null;
     }
 
     return (
         <nav
-            aria-label="Classes"
+            aria-label="Gestão"
             className="flex [scrollbar-width:none] gap-2 overflow-x-auto scroll-fade-x px-4 pb-2.5"
         >
-            {adminClassrooms.map((classroom) => {
-                const active = isClassroom(classroom.slug);
-
-                return (
-                    <Link
-                        key={classroom.slug}
-                        href={classroomPage.url(classroom.slug)}
-                        aria-current={active ? 'page' : undefined}
-                        className={cn(
-                            'inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                            active
-                                ? 'border-transparent bg-accent text-accent-foreground'
-                                : 'text-muted-foreground',
-                        )}
-                    >
-                        {classroom.name}
-                    </Link>
-                );
-            })}
+            {items.map((item) => (
+                <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={item.active ? 'page' : undefined}
+                    className={cn(
+                        'inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                        item.active
+                            ? 'border-transparent bg-accent text-accent-foreground'
+                            : 'text-muted-foreground',
+                    )}
+                >
+                    {item.title}
+                </Link>
+            ))}
         </nav>
     );
 }

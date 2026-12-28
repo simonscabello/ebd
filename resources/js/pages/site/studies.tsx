@@ -65,11 +65,12 @@ export default function Studies({ volumes }: { volumes: StudyVolume[] }) {
                                             <img
                                                 src={lesson.cover_url}
                                                 alt=""
-                                                width={96}
-                                                height={96}
+                                                width={128}
+                                                height={128}
                                                 loading="lazy"
                                                 decoding="async"
-                                                className="size-20 shrink-0 rounded-xl object-cover ring-1 ring-border sm:size-24"
+                                                // A cena fica na metade de baixo da capa; em cima é só papel.
+                                                className="aspect-3/2 w-24 shrink-0 self-start rounded-xl object-cover object-bottom ring-1 ring-border sm:w-32"
                                             />
                                         )}
                                     </Link>

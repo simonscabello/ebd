@@ -1,6 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
 import { BookOpen, Plus } from 'lucide-react';
-import { OwnerTabs } from '@/components/owner/owner-tabs';
 import { EmptyState, Page, PageHeader } from '@/components/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,15 +18,10 @@ type LibrarySeries = {
     id: number;
     title: string;
     description: string | null;
-    latest_version: number | null;
-    published_at: string | null;
     lessons: LibraryLesson[];
 };
 
-/**
- * Biblioteca oficial: os estudos que as igrejas copiam. Editar as lições e
- * publicar versões continua pelas telas de sempre; aqui é a porta de entrada.
- */
+/** Estudos do dono: a porta de entrada da gestão. */
 export default function OwnerLibrary({
     classroom_id,
     series,
@@ -39,11 +33,11 @@ export default function OwnerLibrary({
 }) {
     return (
         <>
-            <Head title="Biblioteca oficial" />
+            <Head title="Estudos" />
             <Page width="wide">
                 <PageHeader
-                    title="Biblioteca oficial"
-                    description="Seus estudos para todas as igrejas. Elas só veem uma série depois que você publica uma versão; as lições em rascunho não entram."
+                    title="Estudos"
+                    description="Seus estudos, abertos para qualquer pessoa. As lições em rascunho só você vê."
                     actions={
                         <>
                             <Button asChild variant="outline">
@@ -67,12 +61,11 @@ export default function OwnerLibrary({
                         </>
                     }
                 />
-                <OwnerTabs />
 
                 {series.length === 0 && loose.length === 0 ? (
                     <EmptyState
                         icon={<BookOpen />}
-                        title="Nenhum estudo na biblioteca ainda"
+                        title="Nenhum estudo ainda"
                     />
                 ) : (
                     <div className="space-y-4">
@@ -96,11 +89,7 @@ export default function OwnerLibrary({
                                                 {item.lessons.length}{' '}
                                                 {item.lessons.length === 1
                                                     ? 'lição publicada'
-                                                    : 'lições publicadas'}{' '}
-                                                ·{' '}
-                                                {item.latest_version
-                                                    ? `versão ${item.latest_version} em ${item.published_at}`
-                                                    : 'nenhuma versão publicada (as igrejas ainda não veem)'}
+                                                    : 'lições publicadas'}
                                             </p>
                                         </div>
                                         <Button
@@ -109,7 +98,7 @@ export default function OwnerLibrary({
                                             size="sm"
                                         >
                                             <Link href={editSeries(item.id)}>
-                                                Série e versões
+                                                Editar série
                                             </Link>
                                         </Button>
                                     </div>

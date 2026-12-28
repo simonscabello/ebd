@@ -1,7 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Check, PenLine, Plus, Trash2 } from 'lucide-react';
 import { useConfirm } from '@/components/confirm-dialog';
-import { OwnerTabs } from '@/components/owner/owner-tabs';
 import { EmptyState, Page, PageHeader } from '@/components/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,7 +41,6 @@ export default function OwnerReflections({
                         </Button>
                     }
                 />
-                <OwnerTabs />
 
                 {pending.length > 0 && (
                     <section className="mb-8">
