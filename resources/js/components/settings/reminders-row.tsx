@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { BellOff, BellRing, Send } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -13,11 +13,12 @@ import { install } from '@/routes';
 import { test as testPush } from '@/routes/push';
 
 /**
- * Lembretes no Perfil: estado neste aparelho e o botão de ativar/desativar.
+ * Avisos no Perfil: estado neste aparelho e o botão de ativar/desativar.
  */
 export function RemindersSettings() {
     const { status, busy, enable, disable } = usePushReminders();
     const [testing, setTesting] = useState(false);
+    const inClass = usePage().props.auth.user?.has_active_classroom;
 
     const sendTest = () => {
         router.post(testPush.url(), undefined, {
@@ -47,9 +48,13 @@ export function RemindersSettings() {
             case 'denied':
                 return 'Bloqueado neste navegador. Libere as notificações do site nas configurações dele.';
             case 'on':
-                return 'Leitura do dia (9h e 20h), véspera da EBD e lição nova.';
+                return inClass
+                    ? 'Leitura do dia (9h e 20h), véspera da EBD e lição nova.'
+                    : 'Quando alguém comenta numa reflexão.';
             case 'off':
-                return 'Leitura do dia, véspera da EBD e lição nova, neste aparelho.';
+                return inClass
+                    ? 'Leitura do dia, véspera da EBD e lição nova, neste aparelho.'
+                    : 'Quando alguém comenta numa reflexão.';
         }
     })();
 
@@ -65,7 +70,9 @@ export function RemindersSettings() {
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-medium">
-                            Lembretes no celular
+                            {inClass
+                                ? 'Lembretes no celular'
+                                : 'Avisos no celular'}
                         </span>
                         <span className="block text-sm text-muted-foreground">
                             {description}

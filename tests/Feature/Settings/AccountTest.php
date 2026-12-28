@@ -14,21 +14,16 @@ class AccountTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_account_page_lists_classrooms_with_the_role(): void
+    public function test_account_page_requires_login_and_does_not_list_classrooms(): void
     {
-        $jovens = Classroom::factory()->create(['name' => 'Jovens']);
-        $adultos = Classroom::factory()->create(['name' => 'Adultos']);
-        $user = User::factory()->teacherOf($jovens)->studentOf($adultos)->create();
+        $this->get('/conta')->assertRedirect('/login');
+
+        $user = User::factory()->teacherOf(Classroom::factory()->create())->create();
 
         $this->actingAs($user)
             ->get('/conta')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('settings/index')
-                ->has('classrooms', 2)
-                ->where('classrooms', fn ($rows) => collect($rows)->pluck('role_label', 'name')->sortKeys()->all()
-                    === ['Adultos' => 'Aluno', 'Jovens' => 'Professor']),
-            );
+            ->assertInertia(fn (Assert $page) => $page->component('settings/index')->missing('classrooms'));
     }
 
     public function test_old_appearance_page_redirects_to_the_account_page(): void
