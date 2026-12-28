@@ -23,7 +23,7 @@ import { WeekSummary } from '@/components/week/week-summary';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
 import { longDate, meetingDay } from '@/lib/dates';
 import { cn, plural } from '@/lib/utils';
-import { home, library, login, myProgress, myWeek } from '@/routes';
+import { home, library, myProgress, myWeek } from '@/routes';
 import { show } from '@/routes/lessons';
 import {
     index as reflectionsIndex,
@@ -36,6 +36,7 @@ import type {
     LessonReading,
     StudyWeek,
 } from '@/types';
+import type { ReflectionCard } from '@/types/site';
 
 /** A série da lição atual: posição, quantas já foram e as próximas. */
 type LessonSeries = {
@@ -57,18 +58,11 @@ type LessonSeries = {
     }[];
 };
 
-type ReflectionItem = {
-    slug: string;
-    title: string;
-    excerpt: string;
-    cover_url: string | null;
-};
-
 type Props = {
     greeting: string;
     today: { date: string; weekday: number; label: string };
     classrooms: Classroom[];
-    classroom: Classroom | null;
+    classroom: Classroom;
     isMember: boolean;
     isStudent: boolean;
     nextLesson: Lesson | null;
@@ -87,7 +81,7 @@ type Props = {
         next: { title: string; url: string } | null;
     } | null;
     /** Só nas férias e só na igreja do dono do site. */
-    reflections: ReflectionItem[];
+    reflections: ReflectionCard[];
     /** Só sem lição atual: as últimas estudadas. */
     recentLessons: Lesson[];
 };
@@ -129,7 +123,7 @@ export default function Home({
                 <InstallAppBanner />
                 {isMember && <RemindersBanner />}
 
-                {classrooms.length > 1 && classroom && (
+                {classrooms.length > 1 && (
                     <nav
                         className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1"
                         aria-label="Escolher classe"
@@ -217,9 +211,7 @@ export default function Home({
                             </h2>
                             <Link
                                 href={library({
-                                    query: classroom
-                                        ? { classe: classroom.id }
-                                        : {},
+                                    query: { classe: classroom.id },
                                 })}
                                 className="text-sm font-medium text-primary"
                             >
@@ -251,22 +243,7 @@ export default function Home({
                     </section>
                 )}
 
-                {!auth.user && (
-                    <p className="mt-10 rounded-2xl bg-muted/70 p-4 text-sm text-muted-foreground">
-                        Faz parte de uma classe? Peça ao seu professor o seu
-                        link de acesso: com ele você marca as leituras, faz
-                        anotações e acompanha seu progresso. Já tem senha?{' '}
-                        <Link
-                            href={login()}
-                            className="font-medium text-primary"
-                        >
-                            Entre na sua conta
-                        </Link>
-                        .
-                    </p>
-                )}
-
-                {auth.user && classroom && !isMember && !auth.user.is_admin && (
+                {auth.user && !isMember && !auth.user.is_admin && (
                     <p className="mt-10 rounded-2xl bg-muted/70 p-4 text-sm text-muted-foreground">
                         Você ainda não está vinculado(a) à classe{' '}
                         {classroom.name}. Peça ao seu professor para adicionar
@@ -513,7 +490,7 @@ function CurrentLesson({
 }
 
 /** Nas férias: as últimas reflexões, para quem quiser ler mais. */
-function Reflections({ items }: { items: ReflectionItem[] }) {
+function Reflections({ items }: { items: ReflectionCard[] }) {
     if (items.length === 0) {
         return null;
     }

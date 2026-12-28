@@ -11,7 +11,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             church: {
-                name: string;
+                /** Só para quem entrou. */
+                name: string | null;
                 can_edit: boolean;
                 current_id: number | null;
                 choices: { id: number; name: string }[];

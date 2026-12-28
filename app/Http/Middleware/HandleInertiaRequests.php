@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Church;
 use App\Models\Classroom;
 use App\Models\User;
+use App\Support\ClassroomSelector;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
@@ -47,7 +48,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('brand.name'),
             'church' => [
-                'name' => Church::displayName($user),
+                // Visitante não recebe nome de igreja nenhuma: o site é do autor.
+                'name' => $user !== null ? Church::displayName($user) : null,
                 // Quem administra a igreja atual edita os dados dela; com duas
                 // ou mais, escolhe entre elas no cabeçalho da gestão.
                 'can_edit' => $user !== null && $user->churchChoices()->isNotEmpty(),
@@ -72,6 +74,8 @@ class HandleInertiaRequests extends Middleware
                     'is_student' => $user->isStudentAnywhere(),
                     // Aluno ou professor de ao menos uma classe: tem semana de estudo e "Meu progresso".
                     'is_member' => $user->memberClassroomIds() !== [],
+                    // Sem classe ativa, o app é o site: estudos e reflexões (ver HomeController).
+                    'has_active_classroom' => app(ClassroomSelector::class)->available($user)->isNotEmpty(),
                 ] : null,
             ],
             // Menu lateral da gestão: as classes que a pessoa gerencia.

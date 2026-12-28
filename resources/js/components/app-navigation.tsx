@@ -3,11 +3,11 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     BookMarked,
+    BookOpen,
     CalendarDays,
     Heart,
     Home,
     LayoutDashboard,
-    LogIn,
     LogOut,
     PenLine,
     Smartphone,
@@ -31,9 +31,9 @@ import {
     home,
     install,
     library,
-    login,
     logout,
     myWeek,
+    studies,
     support,
 } from '@/routes';
 import { dashboard } from '@/routes/admin';
@@ -46,8 +46,8 @@ export type NavLinkItem = {
     short?: string;
     href: string;
     icon: LucideIcon;
-    /** Prefixo do endereço que deixa o item ativo. */
-    match?: string;
+    /** Prefixos do endereço que deixam o item ativo. */
+    match?: string | string[];
     /** Ativo só no endereço exato. */
     exact?: boolean;
     /** Fica só no menu inferior do celular (no computador está no menu da conta). */
@@ -57,17 +57,40 @@ export type NavLinkItem = {
 /**
  * Itens do app de estudo. A semana de estudo aparece resumida no Início e
  * inteira, dia a dia, em "Minha semana". A gestão não entra aqui: é uma área à parte, aberta
- * pelo botão "Gestão" do topo (ver AdminLayout).
+ * pelo botão "Gestão" do topo (ver AdminLayout). Visitante e quem não tem
+ * classe ativa navegam pelo site: estudos e reflexões.
  */
 function useStudyNavItems(): NavLinkItem[] {
     const { auth } = usePage().props;
+
+    const profile: NavLinkItem = {
+        title: 'Perfil',
+        href: account.url(),
+        icon: UserRound,
+        match: '/conta',
+        mobileOnly: true,
+    };
+
+    if (!auth.user?.has_active_classroom) {
+        return [
+            { title: 'Início', href: home.url(), icon: Home, exact: true },
+            {
+                title: 'Estudos',
+                href: studies.url(),
+                icon: BookOpen,
+                match: [studies.url(), '/licoes'],
+            },
+            { title: 'Reflexões', href: reflections.url(), icon: PenLine },
+            ...(auth.user ? [profile] : []),
+        ];
+    }
 
     const items: NavLinkItem[] = [
         { title: 'Início', href: home.url(), icon: Home },
     ];
 
     // A semana de estudo dia a dia: só para quem é de uma classe.
-    if (auth.user?.is_member) {
+    if (auth.user.is_member) {
         items.push({
             title: 'Minha semana',
             short: 'Semana',
@@ -78,17 +101,7 @@ function useStudyNavItems(): NavLinkItem[] {
 
     items.push({ title: 'Biblioteca', href: library.url(), icon: BookMarked });
 
-    items.push(
-        auth.user
-            ? {
-                  title: 'Perfil',
-                  href: account.url(),
-                  icon: UserRound,
-                  match: '/conta',
-                  mobileOnly: true,
-              }
-            : { title: 'Entrar', href: login.url(), icon: LogIn },
-    );
+    items.push(profile);
 
     return items;
 }
@@ -100,7 +113,9 @@ export function useIsActive() {
         item.exact
             ? currentUrl === item.href
             : item.match
-              ? currentUrl.startsWith(item.match)
+              ? [item.match]
+                    .flat()
+                    .some((prefix) => currentUrl.startsWith(prefix))
               : item.href === '/'
                 ? currentUrl === '/' ||
                   currentUrl.startsWith('/licoes') ||
@@ -153,7 +168,11 @@ export function TopBar() {
                     href={home()}
                     className="min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                    <AppLogo churchName={church.name} />
+                    <AppLogo
+                        churchName={
+                            auth.user?.has_active_classroom ? church.name : null
+                        }
+                    />
                 </Link>
 
                 <div className="flex items-center gap-2 md:gap-1">
@@ -223,6 +242,14 @@ export function UserMenu({ inAdmin = false }: { inAdmin?: boolean }) {
                         <UserRound /> Perfil
                     </Link>
                 </DropdownMenuItem>
+                {/* A classe foi desativada, mas o que ela estudou continua lá. */}
+                {auth.user.is_member && !auth.user.has_active_classroom && (
+                    <DropdownMenuItem asChild>
+                        <Link href={library()} className="w-full">
+                            <BookMarked /> Lições da classe
+                        </Link>
+                    </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                     <Link href={reflections()} className="w-full">
                         <PenLine /> Reflexões

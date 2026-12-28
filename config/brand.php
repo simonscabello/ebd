@@ -8,6 +8,8 @@
 return [
     'name' => 'Didaché',
     'tagline' => 'Ensino bíblico em comunidade',
+    // Quem escreve os estudos e as reflexões do site.
+    'author' => 'Simon Scabello',
     // Cores do navegador e do app instalado: a paleta do app (verde sálvia e papel).
     'theme_color' => '#2f5f53',
     // No app instalado (Android), o fundo do manifesto também pinta a barra de navegação

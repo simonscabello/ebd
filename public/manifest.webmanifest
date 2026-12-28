@@ -1,7 +1,7 @@
 {
     "name": "Didaché — Ensino bíblico em comunidade",
     "short_name": "Didaché",
-    "description": "Estudos bíblicos, preparação da semana e encontros da sua turma, em comunidade.",
+    "description": "Estudos bíblicos e reflexões para ler no seu ritmo.",
     "lang": "pt-BR",
     "start_url": "/?origem=app",
     "scope": "/",
@@ -38,8 +38,8 @@
     ],
     "shortcuts": [
         {
-            "name": "Biblioteca",
-            "url": "/biblioteca",
+            "name": "Estudos",
+            "url": "/estudos",
             "icons": [
                 {
                     "src": "/icons/didache-192.png",

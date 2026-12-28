@@ -38,7 +38,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
 import { cn } from '@/lib/utils';
-import { home, library, login } from '@/routes';
+import { home, library, login, studies } from '@/routes';
 import { edit } from '@/routes/admin/lessons';
 import { show } from '@/routes/lessons';
 import type { Lesson, LessonAudioFile } from '@/types';
@@ -52,6 +52,8 @@ type Study = {
 type Props = {
     lesson: Lesson;
     canManage: boolean;
+    /** Estudo aberto do autor (biblioteca oficial): sem classe, sem encontro. */
+    isOpenStudy: boolean;
     shareText: string;
     /** Estudo da própria pessoa; só para membros da classe. */
     study: Study | null;
@@ -80,6 +82,7 @@ const TOP_BAR = 64;
 export default function LessonShow({
     lesson,
     canManage,
+    isOpenStudy,
     shareText,
     study,
     audio,
@@ -210,27 +213,17 @@ export default function LessonShow({
 
     return (
         <>
-            <Head title={lesson.display_title}>
-                <meta
-                    name="description"
-                    content={lesson.summary ?? `Lição: ${lesson.title}`}
-                />
-                <meta property="og:title" content={lesson.title} />
-                <meta
-                    property="og:description"
-                    content={lesson.summary ?? lesson.bible_reference ?? ''}
-                />
-                <meta property="og:type" content="article" />
-                <meta property="og:url" content={lesson.url} />
-            </Head>
+            {/* Descrição e prévia do link vêm do servidor (LessonController). */}
+            <Head title={lesson.display_title} />
 
             <Page className="md:max-w-5xl">
                 <div className="mb-4 flex items-center justify-between gap-2">
                     <Link
-                        href={home()}
+                        href={isOpenStudy ? studies() : home()}
                         className="-ml-1 inline-flex min-h-9 items-center gap-1 rounded-lg px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        <ArrowLeft className="size-4" /> Início
+                        <ArrowLeft className="size-4" />{' '}
+                        {isOpenStudy ? 'Estudos' : 'Início'}
                     </Link>
                     <div className="flex gap-2">
                         <ShareButton
@@ -251,16 +244,24 @@ export default function LessonShow({
 
                 <LessonBand lesson={lesson}>
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-accent-foreground">
-                        {lesson.classroom && (
-                            <span>Classe {lesson.classroom.name}</span>
+                        {lesson.classroom && !isOpenStudy && (
+                            <>
+                                <span>Classe {lesson.classroom.name}</span>
+                                {lesson.series && <span aria-hidden>·</span>}
+                            </>
                         )}
                         {lesson.series && (
                             <>
-                                <span aria-hidden>·</span>
                                 <Link
-                                    href={library({
-                                        query: { serie: lesson.series.id },
-                                    })}
+                                    href={
+                                        isOpenStudy
+                                            ? `${studies.url()}#${lesson.series.slug}`
+                                            : library({
+                                                  query: {
+                                                      serie: lesson.series.id,
+                                                  },
+                                              })
+                                    }
                                     className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     {lesson.series.title}
@@ -455,7 +456,7 @@ export default function LessonShow({
                                     id="aprofunde"
                                     title="Aprofunde"
                                     icon={<Layers />}
-                                    description="Contexto histórico, teologia e aplicação para ir além da revista."
+                                    description="Contexto histórico, teologia e aplicação para ir além."
                                 >
                                     <BlockCards
                                         blocks={[...deepen, ...other]}
@@ -493,8 +494,9 @@ export default function LessonShow({
                     {has('leituras') && (
                         <TabPanel id="leituras" active={tab}>
                             <p className="mb-4 text-sm text-muted-foreground">
-                                Um pouco por dia até{' '}
-                                {lesson.classroom?.meeting_day ?? 'domingo'}.
+                                {isOpenStudy
+                                    ? 'Um pouco por dia, no seu ritmo.'
+                                    : `Um pouco por dia até ${lesson.classroom?.meeting_day ?? 'domingo'}.`}
                             </p>
                             <ReadingPlan
                                 readings={readings}
@@ -523,7 +525,7 @@ export default function LessonShow({
                                         : undefined
                                 }
                             />
-                            {!auth.user && (
+                            {!auth.user && !isOpenStudy && (
                                 <p className="mt-4 flex items-center gap-3 rounded-2xl bg-muted/70 px-4 py-3 text-sm text-muted-foreground">
                                     <KeyRound className="size-4 shrink-0 text-primary" />
                                     <span>

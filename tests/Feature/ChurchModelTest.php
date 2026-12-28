@@ -67,14 +67,30 @@ class ChurchModelTest extends TestCase
     {
         Church::factory()->create(['name' => 'Igreja do Teste']);
 
-        $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('church.name', 'Igreja do Teste'));
+        $classroom = Classroom::factory()->for(Church::primary())->create();
+
+        $this->actingAs(User::factory()->studentOf($classroom)->create())->get('/')
+            ->assertInertia(fn (Assert $page) => $page->where('church.name', 'Igreja do Teste'));
     }
 
     public function test_the_configured_name_is_the_fallback_without_a_church(): void
     {
         config(['ebd.church_name' => 'Igreja da Configuração']);
 
-        $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('church.name', 'Igreja da Configuração'));
+        $this->actingAs(User::factory()->create())->get('/')
+            ->assertInertia(fn (Assert $page) => $page->where('church.name', 'Igreja da Configuração'));
+    }
+
+    public function test_visitors_never_receive_a_church_name(): void
+    {
+        config(['ebd.church_name' => 'Igreja da Configuração']);
+        Church::factory()->create(['name' => 'Igreja do Teste']);
+
+        foreach (['/', '/estudos', '/reflexoes', '/apoie', '/login', '/instalar'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertDontSee('Igreja do Teste')
+                ->assertDontSee('Igreja da Configura');
+        }
     }
 
     public function test_the_seeded_admin_administers_the_seeded_church(): void
