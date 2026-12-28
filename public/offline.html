@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#2f5f53" />
+        <meta name="theme-color" content="#0e5e44" />
         <title>Sem conexão · Didaché</title>
         <style>
             body {
@@ -25,6 +25,7 @@
             h1 {
                 font-family: Georgia, serif;
                 font-size: 1.6rem;
+                font-weight: 500;
                 margin: 20px 0 8px;
             }
             p {
@@ -36,18 +37,22 @@
                 margin-top: 16px;
                 border: 0;
                 border-radius: 12px;
-                background: #2f5f53;
+                background: #0e5e44;
                 color: #fff;
                 padding: 12px 20px;
                 font-size: 1rem;
             }
             @media (prefers-color-scheme: dark) {
                 body {
-                    background: #1c1a17;
-                    color: #eee9e2;
+                    background: #1d1e1f;
+                    color: #edeff0;
                 }
                 p {
-                    color: #b5ada3;
+                    color: #afb1b4;
+                }
+                button {
+                    background: #7cd2ae;
+                    color: #0c1f17;
                 }
             }
         </style>
@@ -57,8 +62,8 @@
             <img src="/icons/didache-icon.svg?v=peixe" alt="" />
             <h1>Você está sem conexão</h1>
             <p>
-                Assim que a internet voltar, o Didaché abre normalmente. Lições
-                já baixadas em PDF continuam no seu aparelho.
+                Assim que a internet voltar, a Didaché abre normalmente. Estudos
+                já baixados em PDF continuam no seu aparelho.
             </p>
             <button type="button" onclick="location.reload()">
                 Tentar de novo

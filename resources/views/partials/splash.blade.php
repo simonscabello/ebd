@@ -79,11 +79,9 @@
         display: block;
         margin-top: 1rem;
         font-style: normal;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--primary, #2f5f53);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--primary, #0e5e44);
     }
 
     .splash__bar {
@@ -101,7 +99,7 @@
         inset: 0;
         width: 40%;
         border-radius: inherit;
-        background: var(--primary, #2f5f53);
+        background: var(--primary, #0e5e44);
         animation: splash-bar 1.3s ease-in-out infinite;
     }
 
@@ -148,8 +146,8 @@
         padding: 0.7rem 1.4rem;
         font: inherit;
         font-weight: 600;
-        color: #fff;
-        background: var(--primary, #2f5f53);
+        color: var(--primary-foreground, #fff);
+        background: var(--primary, #0e5e44);
         cursor: pointer;
     }
 
