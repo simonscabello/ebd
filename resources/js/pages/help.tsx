@@ -94,7 +94,7 @@ export default function Help() {
                             className={cn(
                                 'min-h-10 rounded-lg py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                 tab === value
-                                    ? 'bg-background shadow-xs'
+                                    ? 'bg-background'
                                     : 'text-muted-foreground hover:text-foreground',
                             )}
                         >
@@ -226,7 +226,12 @@ function ForTeachers() {
                 . Lá, <strong>Planejar série</strong> cria um domingo por semana
                 e distribui as lições pela numeração da revista. Não houve aula?
                 Use <strong>Sem EBD</strong>. A lição não terminou? Use{' '}
-                <strong>Repetir a lição no próximo</strong>.
+                <strong>Repetir a lição no próximo</strong>. Recesso? A
+                administração marca as férias em <strong>Programas</strong>, e a
+                lição fica para a volta. Para a classe não ficar sem nada,
+                marque em outras lições o dia em{' '}
+                <strong>Lição das férias</strong>: uma por semana vira o
+                destaque do Início.
             </Topic>
             <Topic icon={<CalendarCheck />} title="Chamada">
                 A chamada abre no dia do domingo. Toque no nome de quem está

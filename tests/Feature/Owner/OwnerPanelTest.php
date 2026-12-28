@@ -130,7 +130,7 @@ class OwnerPanelTest extends TestCase
 
     public function test_the_owner_sees_the_link_in_the_menu_and_others_do_not(): void
     {
-        $this->actingAs($this->owner)->get('/admin')->assertInertia(fn (Assert $page) => $page->where('auth.user.is_owner', true));
+        $this->actingAs($this->owner)->get('/dono/biblioteca')->assertInertia(fn (Assert $page) => $page->where('auth.user.is_owner', true));
         $this->actingAs($this->otherAdmin)->get('/admin')->assertInertia(fn (Assert $page) => $page->where('auth.user.is_owner', false));
     }
 }

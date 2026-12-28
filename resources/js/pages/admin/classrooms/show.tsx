@@ -22,6 +22,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { VacationNotice } from '@/components/vacation-notice';
 import { WhatsAppButton } from '@/components/whatsapp-button';
 import { dayMonth, relativeDay } from '@/lib/dates';
 import { meetingWords } from '@/lib/meeting-words';
@@ -117,6 +118,12 @@ export default function ClassroomOverview({
                     classroom={classroom}
                     header={header}
                     active="geral"
+                />
+
+                <VacationNotice
+                    classroom={classroom}
+                    nextOn={overview.week?.meeting.held_on ?? null}
+                    today={overview.today}
                 />
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -491,7 +498,7 @@ function AdvanceDialog({
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="outline" className="sm:ml-auto">
+                <Button variant="outline">
                     <Check /> {label}
                 </Button>
             </DialogTrigger>
@@ -510,17 +517,20 @@ function AdvanceDialog({
                     <DialogClose asChild>
                         <Button variant="outline">Voltar</Button>
                     </DialogClose>
-                    <Button
-                        onClick={() =>
-                            router.post(
-                                advance.url(classroom.slug),
-                                { lesson_id: current.id },
-                                { preserveScroll: true },
-                            )
-                        }
-                    >
-                        <Check /> Concluir
-                    </Button>
+                    {/* Fecha ao concluir: aberto, o diálogo passaria a oferecer a próxima lição. */}
+                    <DialogClose asChild>
+                        <Button
+                            onClick={() =>
+                                router.post(
+                                    advance.url(classroom.slug),
+                                    { lesson_id: current.id },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            <Check /> Concluir
+                        </Button>
+                    </DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

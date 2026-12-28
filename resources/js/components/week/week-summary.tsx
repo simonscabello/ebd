@@ -19,7 +19,7 @@ export function WeekSummary({
 }: {
     days: StudyWeekDay[];
     progress: NonNullable<StudyWeek['progress']>;
-    /** O dia da aula, minúsculo ("domingo"). */
+    /** O dia da aula, minúsculo ("domingo" ou "7 de fevereiro"). */
     until: string;
     href: string;
     /** A leitura de hoje e o dia dela, quando hoje tem leitura. */

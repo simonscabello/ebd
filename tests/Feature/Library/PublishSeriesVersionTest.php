@@ -18,7 +18,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -129,18 +128,6 @@ class PublishSeriesVersionTest extends TestCase
         $this->first->forceFill(['status' => 'draft', 'published_at' => null])->save();
 
         $this->publish()->assertSessionHasErrors(['version' => 'Publique ao menos uma lição antes.']);
-    }
-
-    public function test_the_series_page_shows_the_versions_to_the_owner(): void
-    {
-        $this->publish(data: ['notes' => 'Primeira.']);
-
-        $this->actingAs($this->owner)
-            ->get(route('admin.series.edit', $this->series))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('official.next_version', 2)
-                ->where('official.versions.0.version', 1)
-                ->where('official.versions.0.notes', 'Primeira.'));
     }
 
     public function test_the_snapshot_is_taken_after_locking_the_series(): void

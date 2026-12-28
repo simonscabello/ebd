@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Models\Program;
 use App\Queries\Data\AttendanceBook;
 use App\Support\ChurchCalendar;
 
@@ -10,6 +11,7 @@ use App\Support\ChurchCalendar;
  * muitos dias sem marcar leitura nas lições da classe. Quem entrou há menos de
  * duas semanas fica de fora, e quem já leu o plano inteiro da lição atual não
  * conta como "sem leitura" (uma lição de dois domingos tem uma semana só).
+ * Dias de férias do programa não contam como dias sem leitura.
  */
 class StudentsNeedingAttention
 {
@@ -20,7 +22,7 @@ class StudentsNeedingAttention
      * @param  array{readings_total: int, days: array<int, int>}|null  $currentStudy  estudo da lição atual
      * @return list<array{id: int, name: string, phone: string|null, reasons: list<string>, missed_in_a_row: int, last_present_on: string|null, last_read_on: string|null}>
      */
-    public function for(AttendanceBook $book, array $lastReadOn, ?array $currentStudy): array
+    public function for(AttendanceBook $book, array $lastReadOn, ?array $currentStudy, Program $program): array
     {
         $today = ChurchCalendar::todayString();
         $missedLimit = (int) config('ebd.insights.missed_meetings');
@@ -43,7 +45,8 @@ class StudentsNeedingAttention
             $finishedPlan = $currentStudy !== null
                 && $currentStudy['readings_total'] > 0
                 && ($currentStudy['days'][$student->id] ?? 0) >= $currentStudy['readings_total'];
-            $inactiveDays = ChurchCalendar::daysBetween($lastRead ?? $student->joined_on, $today);
+            $since = $lastRead ?? $student->joined_on;
+            $inactiveDays = ChurchCalendar::daysBetween($since, $today) - $program->vacationDaysBetween($since, $today);
 
             if (! $finishedPlan && $inactiveDays >= $inactiveLimit) {
                 $reasons[] = $lastRead !== null ? "{$inactiveDays} dias sem leitura" : 'ainda não marcou leitura';

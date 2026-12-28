@@ -335,8 +335,7 @@ function Chip({
                 tone === 'success' && 'bg-success-soft text-success-foreground',
                 tone === 'muted' && 'bg-muted text-muted-foreground',
                 tone === 'warning' && 'bg-warning-soft text-warning-foreground',
-                tone === 'info' &&
-                    'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200',
+                tone === 'info' && 'bg-accent text-accent-foreground',
                 tone === 'highlight' &&
                     'bg-highlight text-highlight-foreground',
             )}

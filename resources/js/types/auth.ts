@@ -11,6 +11,8 @@ export type User = {
     is_student: boolean;
     /** Aluno ou professor de ao menos uma classe. */
     is_member: boolean;
+    /** Vê ao menos uma classe ativa; sem nenhuma, o app é o site (estudos e reflexões). */
+    has_active_classroom: boolean;
 };
 
 export type Auth = {

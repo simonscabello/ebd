@@ -15,9 +15,10 @@ use App\Http\Controllers\MaterialFileController;
 use App\Http\Controllers\MyProgressController;
 use App\Http\Controllers\MyWeekController;
 use App\Http\Controllers\Owner;
-use App\Http\Controllers\PodcastController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReadingCheckinController;
+use App\Http\Controllers\ReflectionController;
+use App\Http\Controllers\ReflectionCoverController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StudyQuestionController;
 use App\Models\Classroom;
@@ -37,8 +38,29 @@ use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 
 Route::get('/', HomeController::class)->name('home');
 
+// Os estudos do autor, abertos a qualquer pessoa.
+Route::get('estudos', [SiteController::class, 'studies'])->name('studies');
+
 // "Apoie a Didaché": ofertas voluntárias via Pix.
 Route::get('apoie', [SiteController::class, 'support'])->name('support');
+
+// Reflexões: o blog público do dono. Curtir e comentar não exigem conta.
+Route::get('sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
+Route::get('reflexoes', [ReflectionController::class, 'index'])->name('reflections.index');
+Route::get('reflexoes/{reflection:slug}', [ReflectionController::class, 'show'])->name('reflections.show');
+Route::get('reflexoes/{reflection:slug}/capa', [ReflectionCoverController::class, 'show'])
+    ->middleware('throttle:covers')
+    ->name('reflections.cover');
+// Capa enviada por um agente (curl), sem sessão: o link assinado vem do save_reflection.
+Route::post('reflexoes/{reflection}/capa-envio', [ReflectionCoverController::class, 'upload'])
+    ->middleware(['signed', 'throttle:engagement'])
+    ->name('reflections.cover.upload');
+Route::post('reflexoes/{reflection:slug}/curtida', [ReflectionController::class, 'like'])
+    ->middleware('throttle:engagement')
+    ->name('reflections.like');
+Route::post('reflexoes/{reflection:slug}/comentarios', [ReflectionController::class, 'comment'])
+    ->middleware('throttle:public-comments')
+    ->name('reflections.comments.store');
 
 Route::get('licoes/{lesson:slug}', [LessonController::class, 'show'])->name('lessons.show');
 
@@ -90,11 +112,6 @@ Route::get('licoes/{lesson:slug}/capa', LessonCoverController::class)
     ->middleware('throttle:covers')
     ->name('lessons.cover');
 
-// Podcast da igreja: o endereço que se cadastra no Spotify for Creators.
-Route::get('igrejas/{church:slug}/podcast.xml', PodcastController::class)
-    ->middleware('throttle:library')
-    ->name('churches.podcast');
-
 // Link pessoal de acesso dos alunos: /entrar#token (ver AccessLinkController).
 Route::get('entrar', [AccessLinkController::class, 'show'])->name('access-link.show');
 Route::post('entrar', [AccessLinkController::class, 'store'])
@@ -140,10 +157,19 @@ Route::middleware(['auth', 'can:own-platform'])
     ->prefix('dono')
     ->name('owner.')
     ->group(function () {
-        Route::redirect('/', '/dono/igrejas');
+        Route::redirect('/', '/dono/biblioteca');
         Route::get('igrejas', [Owner\ChurchController::class, 'index'])->name('churches.index');
         Route::get('biblioteca', [Owner\LibraryController::class, 'index'])->name('library.index');
         Route::put('igrejas/{church}', [Owner\ChurchController::class, 'update'])->name('churches.update');
+
+        Route::resource('reflexoes', Owner\ReflectionController::class)
+            ->parameters(['reflexoes' => 'reflection'])
+            ->names('reflections')
+            ->except(['show']);
+        Route::post('reflexoes/{reflection}/capa', [ReflectionCoverController::class, 'store'])->name('reflections.cover.store');
+        Route::delete('reflexoes/{reflection}/capa', [ReflectionCoverController::class, 'destroy'])->name('reflections.cover.destroy');
+        Route::post('comentarios/{comment}/aprovar', [Owner\ReflectionController::class, 'approve'])->name('reflection-comments.approve');
+        Route::delete('comentarios/{comment}', [Owner\ReflectionController::class, 'destroyComment'])->name('reflection-comments.destroy');
     });
 
 Route::middleware(['auth', 'can:access-admin'])
@@ -203,6 +229,7 @@ Route::middleware(['auth', 'can:access-admin'])
         Route::get('programas', [Admin\ProgramController::class, 'index'])->name('programs.index');
         Route::post('programas', [Admin\ProgramController::class, 'store'])->name('programs.store');
         Route::put('programas/{program}', [Admin\ProgramController::class, 'update'])->name('programs.update');
+        Route::put('programas/{program}/ferias', [Admin\ProgramController::class, 'vacation'])->name('programs.vacation');
         Route::post('programas/{program}/coordenadores', [Admin\ProgramCoordinatorController::class, 'store'])->name('programs.coordinators.store');
         Route::delete('programas/{program}/coordenadores/{user}', [Admin\ProgramCoordinatorController::class, 'destroy'])->name('programs.coordinators.destroy');
         Route::post('classes/{classroom}/membros', [Admin\ClassroomMemberController::class, 'store'])->name('classrooms.members.store');

@@ -160,15 +160,12 @@ class Church extends Model
     }
 
     /**
-     * Nome mostrado no app e nos e-mails. Quem entrou mostra o da igreja
-     * dele; sem igreja, o da configuração (nunca o de outra igreja). O
-     * visitante continua vendo o da primeira igreja.
+     * Nome mostrado a quem entrou: o da igreja dele; sem igreja, o da
+     * configuração (nunca o de outra igreja).
      */
-    public static function displayName(?User $user = null): string
+    public static function displayName(User $user): string
     {
-        $church = $user !== null ? $user->currentChurch() : self::primary();
-
-        return $church->name ?? (string) config('ebd.church_name');
+        return $user->currentChurch()->name ?? (string) config('ebd.church_name');
     }
 
     /**

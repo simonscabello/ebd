@@ -29,6 +29,8 @@ class ClassroomResource extends JsonResource
             'meeting_name_plural' => $this->meeting_weekday->meetingNamePlural(),
             'program_name' => $this->program?->name,
             'program_short_name' => $this->program?->short_name,
+            // Férias marcadas e ainda não terminadas (null fora delas).
+            'vacation' => $this->program?->currentVacation(),
         ];
     }
 }

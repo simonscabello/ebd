@@ -13,6 +13,7 @@ final readonly class CurrentLesson
 {
     /**
      * @param  Collection<int, ClassMeeting>  $cancelledBefore  domingos sem EBD entre hoje e o encontro
+     * @param  \DateTimeInterface|null  $weekEndsOn  lição das férias: não há encontro, a semana fecha neste dia
      */
     public function __construct(
         public ?ClassMeeting $meeting,
@@ -21,6 +22,7 @@ final readonly class CurrentLesson
         public int $meetingIndex,
         public int $meetingTotal,
         public Collection $cancelledBefore,
+        public ?\DateTimeInterface $weekEndsOn = null,
     ) {}
 
     /**
@@ -29,7 +31,7 @@ final readonly class CurrentLesson
      */
     public function readingDay(): ?\DateTimeInterface
     {
-        return $this->cancelledBefore->first()->held_on ?? $this->meeting?->held_on;
+        return $this->weekEndsOn ?? $this->cancelledBefore->first()->held_on ?? $this->meeting?->held_on;
     }
 
     public static function none(): self

@@ -197,7 +197,7 @@ function SeriesProgress({
                         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                             <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
                             <span className="min-w-0 flex-1">
-                                <span className="block font-semibold">
+                                <span className="block font-serif text-lg leading-snug font-semibold">
                                     {group.title}
                                 </span>
                                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">

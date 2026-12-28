@@ -80,9 +80,11 @@ class ListingIsolationTest extends TestCase
 
     public function test_a_visitor_sees_no_church_listing_and_public_links_still_open(): void
     {
-        // Visitante: o site em "/" e, na biblioteca, só os estudos da biblioteca oficial.
-        $this->assertSame([], $this->titles($this->get('/biblioteca')));
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->component('site/home'));
+        // Visitante: só os estudos da biblioteca oficial (aqui, nenhum); nada das igrejas.
+        $this->get('/biblioteca')->assertRedirect(route('studies'));
+        foreach (['/' => 'site/home', '/estudos' => 'site/studies'] as $url => $component) {
+            $this->get($url)->assertInertia(fn (Assert $page) => $page->component($component)->where('volumes', []));
+        }
 
         $this->get('/licoes/publica-b')->assertOk();
         $this->get('/licoes/membros-b')->assertRedirect();

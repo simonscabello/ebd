@@ -136,7 +136,7 @@ export function LessonAudioManager({
                     </>
                 ) : audio.stale ? (
                     <>
-                        <Badge className="rounded-full bg-amber-500 text-white">
+                        <Badge className="rounded-full bg-warning-soft text-warning-foreground">
                             Desatualizado
                         </Badge>
                         <span className="min-w-0 flex-1 text-muted-foreground">

@@ -71,7 +71,7 @@ export function InstallAppBanner() {
     };
 
     return (
-        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-primary/25 bg-card p-3 shadow-xs">
+        <div className="mb-6 flex items-center gap-3 rounded-2xl bg-muted/70 p-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                 <Smartphone className="size-5" />
             </span>
@@ -100,7 +100,7 @@ export function InstallAppBanner() {
             <button
                 type="button"
                 onClick={dismiss}
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground hover:bg-muted"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 aria-label="Dispensar aviso"
             >
                 <X className="size-4" />

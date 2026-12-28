@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Lesson;
 use App\Support\Bible\Bible;
+use App\Support\Bible\ContextLine;
 use App\Support\ChurchCalendar;
 use App\Support\Markdown;
 use Illuminate\Http\Request;
@@ -87,6 +88,7 @@ class LessonResource extends JsonResource
             'materials_count' => $this->whenCounted('materials'),
             $this->mergeWhen($this->withContent, fn () => [
                 'bible_passage' => Bible::passageFor($this->resource, $this->bible_reference),
+                'context_line' => ContextLine::make($this->bible_reference, $this->key_verse),
                 'content_html' => Markdown::toHtml($this->content),
                 'topics' => Markdown::headings($this->content),
             ]),

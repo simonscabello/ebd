@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Queries\CurrentLessonQuery;
 use App\Support\ChurchCalendar;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,10 +24,16 @@ use Inertia\Response;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, CurrentLessonQuery $current): Response
+    public function __invoke(Request $request, CurrentLessonQuery $current): Response|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
+
+        // A gestão do dono são os estudos e as reflexões; o painel é das classes.
+        if ($user->isAdmin()) {
+            return to_route('owner.library.index');
+        }
+
         $manageable = $user->listedClassroomIds();
         $today = ChurchCalendar::todayString();
 

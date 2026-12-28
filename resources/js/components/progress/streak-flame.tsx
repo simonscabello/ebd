@@ -15,7 +15,7 @@ export function StreakFlame({ streak }: { streak: Streak }) {
                 className={cn(
                     'flex size-12 items-center justify-center rounded-full',
                     active
-                        ? 'bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-400'
+                        ? 'bg-highlight text-highlight-foreground'
                         : 'bg-muted text-muted-foreground',
                 )}
             >

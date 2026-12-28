@@ -123,7 +123,7 @@ class ClassMeetingController extends Controller
 
     /**
      * "Fazer chamada": abre o encontro de hoje (criado com a lição atual, se
-     * faltar) ou, fora do dia de encontro, o último que já aconteceu.
+     * faltar) ou, fora do dia de encontro e nas férias, o último que já aconteceu.
      */
     public function today(Classroom $classroom, SyncUpcomingMeeting $sync): RedirectResponse
     {
@@ -132,7 +132,7 @@ class ClassMeetingController extends Controller
 
         $today = ChurchCalendar::today();
 
-        if ($today->dayOfWeekIso === $classroom->meeting_weekday->value) {
+        if ($today->dayOfWeekIso === $classroom->meeting_weekday->value && ! $classroom->program->isOnVacation($today)) {
             $meeting = ClassMeeting::query()->firstOrCreate(
                 ['classroom_id' => $classroom->id, 'held_on' => $today->toDateString()],
                 ['lesson_id' => $classroom->current_lesson_id],

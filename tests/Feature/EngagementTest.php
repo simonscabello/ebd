@@ -11,6 +11,7 @@ use App\Models\LessonBlock;
 use App\Models\LessonReading;
 use App\Models\Series;
 use App\Models\User;
+use App\Support\StudyStreak;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -199,8 +200,8 @@ class EngagementTest extends TestCase
                 ->where('week.progress.days_done', 1)
                 ->where('week.todayBlocks.0.title', 'Siloé significa Enviado'));
 
-        // Quem não é da classe não tem semana de estudo.
-        $this->actingAs(User::factory()->create())->get('/')->assertInertia(fn (Assert $page) => $page->where('week', null));
+        // Quem não é de classe nenhuma vê o site, sem semana de estudo.
+        $this->actingAs(User::factory()->create())->get('/')->assertInertia(fn (Assert $page) => $page->component('site/home')->missing('week'));
     }
 
     public function test_student_in_two_classrooms_can_switch_week(): void
@@ -238,6 +239,15 @@ class EngagementTest extends TestCase
     public function test_guests_get_no_personal_study_data(): void
     {
         $this->get('/licoes/e-necessario')->assertInertia(fn (Assert $page) => $page->where('study', null));
+    }
+
+    /** O Natal em Lucas saiu do app, mas o que já foi lido não some da sequência. */
+    public function test_days_read_in_the_old_advent_plan_still_count_in_the_streak(): void
+    {
+        DB::table('advent_checkins')->insert(['user_id' => $this->student->id, 'year' => 2026, 'day' => 1, 'read_on' => '2026-09-22']);
+        $this->checkIn($this->lesson, 3, '2026-09-23');
+
+        $this->assertSame(2, app(StudyStreak::class)->for($this->student)['current']);
     }
 
     public function test_full_week_and_streak_badges_are_awarded_once(): void

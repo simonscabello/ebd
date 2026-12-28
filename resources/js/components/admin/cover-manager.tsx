@@ -4,21 +4,25 @@ import { useRef, useState } from 'react';
 import { LessonCover } from '@/components/lesson/lesson-cover';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import {
-    destroy as removeCover,
-    store as storeCover,
-} from '@/routes/admin/lessons/cover';
+import { cn } from '@/lib/utils';
 
 /**
- * Capa da lição: escolher a imagem já envia. O servidor recorta no centro e
- * guarda um JPEG quadrado leve, então qualquer foto ou ilustração serve.
+ * Capa (lição ou reflexão): escolher a imagem já envia. O servidor recorta no
+ * centro e guarda um JPEG leve, então qualquer foto ou ilustração serve.
  */
-export function LessonCoverManager({
-    lessonId,
+export function CoverManager({
+    storeUrl,
+    destroyUrl,
     coverUrl,
+    hint,
+    className = 'w-40',
 }: {
-    lessonId: number;
+    storeUrl: string;
+    destroyUrl: string;
     coverUrl: string | null;
+    hint: string;
+    /** Largura e, se não for quadrada, a proporção. */
+    className?: string;
 }) {
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
@@ -41,7 +45,7 @@ export function LessonCoverManager({
     const upload = (file: File | undefined) => {
         if (file) {
             router.post(
-                storeCover.url(lessonId),
+                storeUrl,
                 { cover: file },
                 { ...options, forceFormData: true },
             );
@@ -51,18 +55,19 @@ export function LessonCoverManager({
     return (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {coverUrl ? (
-                <LessonCover src={coverUrl} className="w-40" />
+                <LessonCover src={coverUrl} className={className} />
             ) : (
-                <div className="flex aspect-square w-40 shrink-0 items-center justify-center rounded-2xl border border-dashed text-sm text-muted-foreground">
+                <div
+                    className={cn(
+                        'flex aspect-square shrink-0 items-center justify-center rounded-2xl border border-dashed text-sm text-muted-foreground',
+                        className,
+                    )}
+                >
                     Sem capa
                 </div>
             )}
             <div className="space-y-3 text-sm">
-                <p className="text-muted-foreground">
-                    Imagem quadrada de pelo menos 600 × 600 px (JPEG, PNG ou
-                    WebP). Aparece no Início, na página da lição, no episódio do
-                    podcast e na prévia do link da lição pública.
-                </p>
+                <p className="text-muted-foreground">{hint}</p>
                 <div className="flex flex-wrap gap-2">
                     <input
                         ref={input}
@@ -84,12 +89,7 @@ export function LessonCoverManager({
                         <Button
                             variant="ghost"
                             disabled={busy}
-                            onClick={() =>
-                                router.delete(
-                                    removeCover.url(lessonId),
-                                    options,
-                                )
-                            }
+                            onClick={() => router.delete(destroyUrl, options)}
                         >
                             <Trash2 /> Remover
                         </Button>

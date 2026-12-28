@@ -19,7 +19,7 @@ class SaveLessonCoverTool extends EbdTool
 
     protected string $title = 'Salvar capa da lição';
 
-    protected string $description = 'Define ou troca a capa de uma lição (rascunho ou publicada): uma imagem JPEG, PNG ou WebP de pelo menos 600 × 600 px, em base64. Ela vira um JPEG quadrado de 1400 px (recorte no centro) e aparece nos cards, no episódio do podcast e na prévia do link. Com remove=true, tira a capa. Mostre a imagem à pessoa e confirme antes de salvar.';
+    protected string $description = 'Define ou troca a capa de uma lição (rascunho ou publicada): uma imagem JPEG, PNG ou WebP de pelo menos 600 × 600 px, em base64. Ela vira um JPEG quadrado de 1400 px (recorte no centro) e aparece nos cards e na prévia do link. Com remove=true, tira a capa. Mostre a imagem à pessoa e confirme antes de salvar.';
 
     public function schema(JsonSchema $schema): array
     {

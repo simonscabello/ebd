@@ -30,6 +30,8 @@ type Props = {
 export default function Profile({ profile, isStudent, genders }: Props) {
     const { auth } = usePage<PageProps>().props;
     const today = todayOnDevice();
+    // WhatsApp, nascimento e gênero só servem para a classe.
+    const showsClassData = isStudent || auth.user?.has_active_classroom;
 
     return (
         <>
@@ -38,7 +40,11 @@ export default function Profile({ profile, isStudent, genders }: Props) {
             <SubpageHeader
                 backHref={account.url()}
                 title="Meus dados"
-                description="Seu nome, contato e aniversário"
+                description={
+                    showsClassData
+                        ? 'Seu nome, contato e aniversário'
+                        : 'Seu nome e e-mail'
+                }
             />
 
             <div className="space-y-6">
@@ -98,56 +104,64 @@ export default function Profile({ profile, isStudent, genders }: Props) {
                                 />
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="phone">WhatsApp</Label>
+                            {showsClassData && (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="phone">WhatsApp</Label>
 
-                                <Input
-                                    id="phone"
-                                    name="phone"
-                                    type="tel"
-                                    inputMode="tel"
-                                    className="mt-1 block w-full"
-                                    defaultValue={formatPhone(profile.phone)}
-                                    required={isStudent}
-                                    autoComplete="tel"
-                                    placeholder="(27) 99999-0000"
-                                />
+                                        <Input
+                                            id="phone"
+                                            name="phone"
+                                            type="tel"
+                                            inputMode="tel"
+                                            className="mt-1 block w-full"
+                                            defaultValue={formatPhone(
+                                                profile.phone,
+                                            )}
+                                            required={isStudent}
+                                            autoComplete="tel"
+                                            placeholder="(27) 99999-0000"
+                                        />
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.phone}
-                                />
-                            </div>
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.phone}
+                                        />
+                                    </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="birth_date">
-                                    Data de nascimento
-                                </Label>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="birth_date">
+                                            Data de nascimento
+                                        </Label>
 
-                                <Input
-                                    id="birth_date"
-                                    name="birth_date"
-                                    type="date"
-                                    className="mt-1 block w-full"
-                                    defaultValue={profile.birth_date ?? ''}
-                                    required={isStudent}
-                                    autoComplete="bday"
-                                    min="1900-01-01"
-                                    max={today}
-                                />
+                                        <Input
+                                            id="birth_date"
+                                            name="birth_date"
+                                            type="date"
+                                            className="mt-1 block w-full"
+                                            defaultValue={
+                                                profile.birth_date ?? ''
+                                            }
+                                            required={isStudent}
+                                            autoComplete="bday"
+                                            min="1900-01-01"
+                                            max={today}
+                                        />
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.birth_date}
-                                />
-                            </div>
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.birth_date}
+                                        />
+                                    </div>
 
-                            <GenderField
-                                options={genders}
-                                defaultValue={profile.gender}
-                                required={isStudent}
-                                error={errors.gender}
-                            />
+                                    <GenderField
+                                        options={genders}
+                                        defaultValue={profile.gender}
+                                        required={isStudent}
+                                        error={errors.gender}
+                                    />
+                                </>
+                            )}
 
                             <div className="flex items-center gap-4">
                                 <Button

@@ -106,7 +106,7 @@ export function LessonAudioPlayer({
         <div
             ref={rootRef}
             className={cn(
-                'rounded-2xl border bg-card p-3.5 shadow-xs transition-shadow duration-500',
+                'rounded-2xl border bg-card p-3.5 transition-shadow duration-500',
                 highlight &&
                     'ring-2 ring-primary ring-offset-2 ring-offset-background',
             )}

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ClassroomResource;
 use App\Models\User;
 use App\Queries\StudyWeekQuery;
+use App\Queries\VacationLessonQuery;
 use App\Support\ClassroomSelector;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +17,7 @@ use Inertia\Response;
  */
 class MyWeekController extends Controller
 {
-    public function __invoke(Request $request, ClassroomSelector $selector, StudyWeekQuery $week): Response
+    public function __invoke(Request $request, ClassroomSelector $selector, StudyWeekQuery $week, VacationLessonQuery $vacation): Response
     {
         /** @var User $user */
         $user = $request->user();
@@ -27,7 +28,7 @@ class MyWeekController extends Controller
         return Inertia::render('my-week', [
             'classrooms' => ClassroomResource::collection($classrooms),
             'classroom' => $classroom ? ClassroomResource::make($classroom) : null,
-            'week' => $classroom ? $week->for($user, $classroom, $request) : null,
+            'week' => $classroom ? $week->for($user, $classroom, $request, $vacation->for($classroom, $user)['current'] ?? null) : null,
         ]);
     }
 }

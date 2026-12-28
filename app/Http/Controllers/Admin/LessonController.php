@@ -31,6 +31,7 @@ use App\Models\Series;
 use App\Models\User;
 use App\Queries\LessonForecastQuery;
 use App\Support\ChurchCalendar;
+use App\Support\OfficialLibrary;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -115,6 +116,7 @@ class LessonController extends Controller
                 'classroom_id' => $classroomId,
                 'series_id' => $request->integer('serie') ?: null,
             ],
+            'isOpenStudy' => OfficialLibrary::isOfficialId($classroomId),
             'visibilities' => $this->visibilityOptions(),
         ]);
     }
@@ -141,6 +143,8 @@ class LessonController extends Controller
         $forecast = $forecastQuery->for($lesson->classroom->refresh());
 
         return Inertia::render('admin/lessons/edit', [
+            // Estudo aberto do autor: sem classe nem encontros na tela.
+            'isOpenStudy' => OfficialLibrary::isOfficial($lesson->classroom),
             'lesson' => [
                 'id' => $lesson->id,
                 'classroom' => ClassroomResource::make($lesson->classroom),
@@ -155,6 +159,7 @@ class LessonController extends Controller
                 'goal' => $lesson->goal,
                 'content' => $lesson->content,
                 'visibility' => $lesson->visibility->value,
+                'vacation_from' => $lesson->vacation_from?->toDateString(),
                 'status' => $lesson->status->value,
                 'status_label' => $lesson->status->label(),
                 'slug_locked' => $lesson->status !== LessonStatus::Draft,
@@ -230,7 +235,7 @@ class LessonController extends Controller
 
         $this->toast('Lição excluída.');
 
-        return to_route('admin.classrooms.lessons', $classroom);
+        return redirect(OfficialLibrary::lessonsUrl($classroom));
     }
 
     /**

@@ -24,8 +24,8 @@
 
     <title>Conectar {{ $client->name }} · {{ config('app.name', 'EBD') }}</title>
     <meta name="robots" content="noindex">
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=peixe" sizes="32x32">
+    <link rel="icon" href="/favicon.svg?v=peixe" type="image/svg+xml">
 
     @vite(['resources/css/app.css'])
 </head>
@@ -33,7 +33,7 @@
 <main class="flex min-h-svh items-center justify-center p-4">
     <div class="w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground">
         <div class="mb-5 flex items-center gap-3">
-            <img src="/favicon.svg" alt="" class="size-10 rounded-lg">
+            <img src="/favicon.svg?v=peixe" alt="" class="size-10 rounded-lg">
             <div>
                 <p class="text-sm text-muted-foreground">{{ config('app.name', 'EBD') }}</p>
                 <h1 class="text-xl font-semibold leading-tight">Conectar {{ $client->name }}</h1>

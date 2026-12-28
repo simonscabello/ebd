@@ -12,6 +12,7 @@ use App\Mcp\Tools\GetStudentProgress;
 use App\Mcp\Tools\ListClassrooms;
 use App\Mcp\Tools\ListLessons;
 use App\Mcp\Tools\ListMeetings;
+use App\Mcp\Tools\ListReflections;
 use App\Mcp\Tools\ListStudents;
 use App\Mcp\Tools\MoveStudent;
 use App\Mcp\Tools\RecordAttendanceTool;
@@ -22,6 +23,7 @@ use App\Mcp\Tools\SaveLessonDraft;
 use App\Mcp\Tools\SaveLessonMaterial;
 use App\Mcp\Tools\SaveLessonReading;
 use App\Mcp\Tools\SaveMeetingTool;
+use App\Mcp\Tools\SaveReflectionTool;
 use App\Mcp\Tools\SetCurrentLessonTool;
 use App\Mcp\Tools\UpdateStudent;
 use Laravel\Mcp\Server;
@@ -31,7 +33,8 @@ use Laravel\Mcp\Server;
  *
  * Agentes de IA (Claude no navegador, no celular ou no Claude Code) operam o
  * app em nome de um professor ou administrador, com as mesmas permissões das
- * telas de gestão. Publicar lições e apagar dados ficam de fora de propósito.
+ * telas de gestão. Só as reflexões do dono podem ser publicadas por aqui;
+ * publicar lições e apagar dados ficam de fora de propósito.
  */
 class EbdServer extends Server
 {
@@ -57,6 +60,8 @@ class EbdServer extends Server
           A agenda não é planejada: só o próximo encontro existe adiantado, com a lição atual.
         - Lições criadas ou editadas por aqui ficam como rascunho. Publicar (o que avisa a
           classe inteira por notificação) é sempre feito pela pessoa no app; ofereça o link.
+        - Reflexões (save_reflection) são o blog público do dono do site. Essas podem ser publicadas
+          por aqui, quando a pessoa pedir; mostre o texto formatado e a capa antes.
         - Antes de alterar dados que a pessoa não pediu explicitamente, confirme com ela.
         - Toda alteração fica registrada em nome da pessoa.
     MARKDOWN;
@@ -91,5 +96,9 @@ class EbdServer extends Server
         AddManagedStudent::class,
         UpdateStudent::class,
         MoveStudent::class,
+
+        // Reflexões (só o dono do site)
+        ListReflections::class,
+        SaveReflectionTool::class,
     ];
 }

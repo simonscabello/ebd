@@ -37,7 +37,7 @@ export default function AppearanceToggleTab({
                     className={cn(
                         'flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-medium transition-colors',
                         appearance === value
-                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            ? 'bg-primary text-primary-foreground'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
                 >

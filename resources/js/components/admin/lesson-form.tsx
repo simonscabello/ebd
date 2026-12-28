@@ -10,9 +10,10 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
+import { shortDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { store, update } from '@/routes/admin/lessons';
-import type { Classroom, Option, Series } from '@/types';
+import type { Classroom, Option, Series, Vacation } from '@/types';
 
 export type LessonFormData = {
     classroom_id: number | null;
@@ -26,6 +27,8 @@ export type LessonFormData = {
     summary: string;
     content: string;
     visibility: 'public' | 'members';
+    /** Lição das férias: o dia em que vira o destaque do Início. */
+    vacation_from: string;
     author_ids: number[];
 };
 
@@ -37,6 +40,10 @@ type Props = {
     visibilities: Option[];
     authors?: { id: number; name: string }[];
     slugLocked?: boolean;
+    /** Férias marcadas no programa da classe: só com elas o campo aparece. */
+    vacation?: Vacation | null;
+    /** Estudo aberto do autor: sem classe e público. */
+    isOpenStudy?: boolean;
 };
 
 /**
@@ -50,6 +57,8 @@ export function LessonForm({
     visibilities,
     authors,
     slugLocked = false,
+    vacation,
+    isOpenStudy = false,
 }: Props) {
     const editing = lessonId !== undefined;
     const form = useForm<LessonFormData>(initial);
@@ -74,6 +83,7 @@ export function LessonForm({
             } else {
                 delete payload.slug;
                 delete payload.author_ids;
+                delete payload.vacation_from;
             }
 
             return payload;
@@ -88,7 +98,7 @@ export function LessonForm({
 
     return (
         <form noValidate onSubmit={submit} className="space-y-6">
-            {!editing && classrooms && (
+            {!editing && !isOpenStudy && classrooms && (
                 <Field
                     label="Classe"
                     htmlFor="classroom_id"
@@ -147,7 +157,7 @@ export function LessonForm({
 
             <div className="grid gap-6 sm:grid-cols-[8rem_1fr]">
                 <Field
-                    label="Nº na revista"
+                    label="Número"
                     htmlFor="number"
                     error={errors.number}
                     hint="0 para a introdução."
@@ -273,7 +283,7 @@ export function LessonForm({
                 label="Estudo principal"
                 htmlFor="content"
                 error={errors.content}
-                hint="Siga a revista: introdução, tópicos (I, II, III…) e conclusão. Os títulos de tópico dividem o estudo em partes; veja como fica em “Prévia”. Roteiro, contexto, curiosidades e conceitos entram como blocos, mais abaixo."
+                hint="Introdução, tópicos (I, II, III…) e conclusão. Os títulos de tópico dividem o estudo em partes; veja como fica em “Prévia”. Roteiro, contexto, curiosidades e conceitos entram como blocos, mais abaixo."
             >
                 <MarkdownEditor
                     id="content"
@@ -283,43 +293,64 @@ export function LessonForm({
                 />
             </Field>
 
-            <fieldset className="grid gap-2">
-                <legend className="mb-2 text-sm font-medium">
-                    Quem pode ver a lição publicada
-                </legend>
-                <div className="grid gap-2 sm:grid-cols-2">
-                    {visibilities.map((option) => (
-                        <label
-                            key={option.value}
-                            className={cn(
-                                'flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3.5 text-sm',
-                                data.visibility === option.value &&
-                                    'border-primary ring-1 ring-primary',
-                            )}
-                        >
-                            <input
-                                type="radio"
-                                name="visibility"
-                                value={option.value}
-                                checked={data.visibility === option.value}
-                                onChange={() =>
-                                    setData(
-                                        'visibility',
-                                        option.value as LessonFormData['visibility'],
-                                    )
-                                }
-                                className="sr-only"
-                            />
-                            {option.value === 'public' ? (
-                                <Globe className="mt-0.5 size-4 text-primary" />
-                            ) : (
-                                <Lock className="mt-0.5 size-4 text-primary" />
-                            )}
-                            <span>{option.label}</span>
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
+            {(!isOpenStudy || initial.visibility === 'members') && (
+                <fieldset className="grid gap-2">
+                    <legend className="mb-2 text-sm font-medium">
+                        Quem pode ver a lição publicada
+                    </legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        {visibilities.map((option) => (
+                            <label
+                                key={option.value}
+                                className={cn(
+                                    'flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3.5 text-sm',
+                                    data.visibility === option.value &&
+                                        'border-primary ring-1 ring-primary',
+                                )}
+                            >
+                                <input
+                                    type="radio"
+                                    name="visibility"
+                                    value={option.value}
+                                    checked={data.visibility === option.value}
+                                    onChange={() =>
+                                        setData(
+                                            'visibility',
+                                            option.value as LessonFormData['visibility'],
+                                        )
+                                    }
+                                    className="sr-only"
+                                />
+                                {option.value === 'public' ? (
+                                    <Globe className="mt-0.5 size-4 text-primary" />
+                                ) : (
+                                    <Lock className="mt-0.5 size-4 text-primary" />
+                                )}
+                                <span>{option.label}</span>
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
+            )}
+
+            {editing && vacation && (
+                <Field
+                    label="Lição das férias a partir de"
+                    htmlFor="vacation_from"
+                    error={errors.vacation_from}
+                    hint={`Opcional. Um dia entre ${shortDate(vacation.starts_on)} e ${shortDate(vacation.ends_on)}: ela vira o destaque do Início até a próxima. O rascunho é publicado sozinho às 8h desse dia, com aviso à classe.`}
+                >
+                    <Input
+                        id="vacation_from"
+                        type="date"
+                        value={data.vacation_from}
+                        onChange={(event) =>
+                            setData('vacation_from', event.target.value)
+                        }
+                        className="w-fit"
+                    />
+                </Field>
+            )}
 
             {editing && authors && authors.length > 0 && (
                 <fieldset className="grid gap-2">

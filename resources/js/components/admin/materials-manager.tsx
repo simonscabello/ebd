@@ -31,6 +31,8 @@ type Props = {
     lessonId: number;
     materials: LessonMaterial[];
     types: MaterialTypeOption[];
+    /** Estudo aberto do autor: não há professor, só ele e quem lê. */
+    isOpenStudy: boolean;
 };
 
 type MaterialForm = {
@@ -43,7 +45,12 @@ type MaterialForm = {
     file: File | null;
 };
 
-export function MaterialsManager({ lessonId, materials, types }: Props) {
+export function MaterialsManager({
+    lessonId,
+    materials,
+    types,
+    isOpenStudy,
+}: Props) {
     const confirm = useConfirm();
     const [editing, setEditing] = useState<number | null>(null);
     const ids = materials.map((m) => m.id);
@@ -67,6 +74,7 @@ export function MaterialsManager({ lessonId, materials, types }: Props) {
                                 <MaterialEditor
                                     lessonId={lessonId}
                                     types={types}
+                                    isOpenStudy={isOpenStudy}
                                     material={material}
                                     onDone={() => setEditing(null)}
                                 />
@@ -81,14 +89,16 @@ export function MaterialsManager({ lessonId, materials, types }: Props) {
                                     <div className="min-w-0 flex-1 py-0.5">
                                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                             {material.is_primary && (
-                                                <Star className="size-3.5 fill-current text-amber-500" />
+                                                <Star className="size-3.5 fill-current text-warning" />
                                             )}
                                             {material.type_label}
                                             {material.audience ===
                                                 'teacher' && (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 font-medium text-warning-foreground">
                                                     <Lock className="size-3" />{' '}
-                                                    Só professor
+                                                    {isOpenStudy
+                                                        ? 'Só você'
+                                                        : 'Só professor'}
                                                 </span>
                                             )}
                                             {material.file &&
@@ -155,6 +165,7 @@ export function MaterialsManager({ lessonId, materials, types }: Props) {
                 key={`new-${materials.length}`}
                 lessonId={lessonId}
                 types={types}
+                isOpenStudy={isOpenStudy}
             />
         </div>
     );
@@ -163,11 +174,13 @@ export function MaterialsManager({ lessonId, materials, types }: Props) {
 function MaterialEditor({
     lessonId,
     types,
+    isOpenStudy,
     material,
     onDone,
 }: {
     lessonId: number;
     types: MaterialTypeOption[];
+    isOpenStudy: boolean;
     material?: LessonMaterial;
     onDone?: () => void;
 }) {
@@ -384,7 +397,9 @@ function MaterialEditor({
                     }
                 />
                 <Label htmlFor={`${prefix}-teacher`} className="font-normal">
-                    Só para professores (ex.: manual completo, roteiro em PDF)
+                    {isOpenStudy
+                        ? 'Só para você (não aparece no site)'
+                        : 'Só para professores (ex.: manual completo, roteiro em PDF)'}
                 </Label>
             </div>
 

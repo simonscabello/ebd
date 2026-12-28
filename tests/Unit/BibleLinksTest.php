@@ -10,8 +10,20 @@ class BibleLinksTest extends TestCase
     public function test_a_single_reference_becomes_a_button(): void
     {
         $this->assertSame(
-            '<p>avanço (<button type="button" class="bible-ref" data-bible="Hebreus 2.4" aria-haspopup="dialog">Hb 2.4</button>).</p>',
+            '<p>avanço <span class="bible-ref-group">(<button type="button" class="bible-ref" data-bible="Hebreus 2.4" aria-haspopup="dialog">Hb 2.4</button>).</span></p>',
             BibleLinks::link('<p>avanço (Hb 2.4).</p>'),
+        );
+    }
+
+    public function test_touching_punctuation_stays_on_the_same_line_as_the_reference(): void
+    {
+        $this->assertSame(
+            '<p>pelos frutos <span>(@Mateus 7.15-16@),</span> e em <span>@João 9.34@</span> <span>&quot;(@Jo 10.10@,</span> NAA)&quot;</p>',
+            preg_replace(
+                ['/<button[^>]*>|<\/button>/', '/ class="bible-ref-group"/'],
+                ['@', ''],
+                BibleLinks::link('<p>pelos frutos (Mateus 7.15-16), e em João 9.34 &quot;(Jo 10.10, NAA)&quot;</p>'),
+            ),
         );
     }
 
@@ -20,7 +32,7 @@ class BibleLinksTest extends TestCase
         $html = BibleLinks::link('<p>(At 5.12-13; At 8.6-8; 9.35,42; At 19.11-12)</p>');
 
         $this->assertSame(4, substr_count($html, 'data-bible="Atos 5.12-13|Atos 8.6-8|Atos 9.35; 9.42|Atos 19.11-12"'));
-        $this->assertStringContainsString('>9.35,42</button>;</span> <button', $html);
+        $this->assertStringContainsString('>9.35,42</button>;</span> <span class="bible-ref-group"><button', $html);
     }
 
     public function test_numbered_books_and_whole_chapters_by_full_name(): void

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Teaching\SetProgramVacation;
 use App\Http\Controllers\Controller;
 use App\Models\Church;
 use App\Models\Classroom;
 use App\Models\Program;
 use App\Models\User;
+use App\Support\ChurchCalendar;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +54,7 @@ class ProgramController extends Controller
                 'id' => $program->id,
                 'name' => $program->name,
                 'short_name' => $program->short_name,
+                'vacation' => $program->currentVacation(),
                 'classrooms' => $program->classrooms->map(fn (Classroom $classroom) => [
                     'id' => $classroom->id,
                     'name' => $classroom->name,
@@ -91,6 +95,30 @@ class ProgramController extends Controller
 
         $program->update($this->validated($request, $program->church, $program));
         $this->toast('Programa atualizado.');
+
+        return back();
+    }
+
+    /**
+     * Férias do programa; as duas datas vazias tiram as férias.
+     */
+    public function vacation(Request $request, Program $program, SetProgramVacation $setVacation): RedirectResponse
+    {
+        Gate::authorize('update', $program);
+
+        /** @var array{starts_on: string|null, ends_on: string|null} $data */
+        $data = $request->validate([
+            'starts_on' => ['present', 'nullable', 'required_with:ends_on', 'date_format:Y-m-d'],
+            'ends_on' => ['present', 'nullable', 'required_with:starts_on', 'date_format:Y-m-d', 'after_or_equal:starts_on', 'after_or_equal:'.ChurchCalendar::todayString()],
+        ], [
+            'ends_on.after_or_equal' => 'As férias precisam terminar depois de começar, e não podem já ter passado.',
+        ], ['starts_on' => 'primeiro dia', 'ends_on' => 'último dia']);
+
+        $setVacation->handle($program, $data['starts_on'], $data['ends_on']);
+
+        $this->toast($data['ends_on'] === null
+            ? 'Férias retiradas. As classes voltam ao dia de costume.'
+            : 'Férias salvas. As aulas voltam depois de '.ChurchCalendar::formatShort(CarbonImmutable::parse($data['ends_on'])).'.');
 
         return back();
     }

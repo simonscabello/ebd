@@ -158,7 +158,7 @@ export function MarkdownEditor({
     };
 
     return (
-        <div className="overflow-hidden rounded-lg border bg-card shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
+        <div className="overflow-hidden rounded-lg border bg-card focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
             <div className="flex items-center gap-1 overflow-x-auto border-b bg-muted/40 px-1.5 py-1">
                 <div role="tablist" className="mr-1 flex gap-1">
                     {(
@@ -175,8 +175,7 @@ export function MarkdownEditor({
                             onClick={() => setTab(key)}
                             className={cn(
                                 'rounded-md px-2.5 py-1 text-sm font-medium text-muted-foreground',
-                                tab === key &&
-                                    'bg-background text-foreground shadow-xs',
+                                tab === key && 'bg-background text-foreground',
                             )}
                         >
                             {label}

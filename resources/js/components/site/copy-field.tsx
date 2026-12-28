@@ -38,7 +38,7 @@ export function CopyField({
                     type="button"
                     variant="outline"
                     onClick={copy}
-                    className="shrink-0"
+                    className="shrink-0 sm:w-40"
                     aria-live="polite"
                 >
                     {copied ? <Check /> : <Copy />}

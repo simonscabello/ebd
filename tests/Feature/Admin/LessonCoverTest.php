@@ -23,8 +23,8 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * Capa da lição: envio pela gestão e pelo MCP, entrega da imagem, feed do
- * podcast, prévia do link e cópia pela biblioteca oficial.
+ * Capa da lição: envio pela gestão e pelo MCP, entrega da imagem,
+ * prévia do link e cópia pela biblioteca oficial.
  */
 class LessonCoverTest extends TestCase
 {
@@ -167,16 +167,10 @@ class LessonCoverTest extends TestCase
         $this->assertStringNotContainsString('public', (string) $restricted->headers->get('Cache-Control'));
     }
 
-    public function test_feed_and_link_preview_use_the_cover_of_public_lessons(): void
+    public function test_link_preview_uses_the_cover_of_public_lessons(): void
     {
-        config(['ebd.podcast_email' => 'podcast@example.com']);
-        Storage::disk('local')->put('audio/x.mp3', 'mp3');
-        $lesson = $this->lesson(['audio_disk' => 'local', 'audio_path' => 'audio/x.mp3', 'audio_generated_at' => now()]);
+        $lesson = $this->lesson();
         app(SaveLessonCover::class)->handle($lesson, $this->png());
-
-        $xml = simplexml_load_string($this->get(route('churches.podcast', $this->classroom->church))->getContent());
-        $xml->registerXPathNamespace('itunes', 'http://www.itunes.com/dtds/podcast-1.0.dtd');
-        $this->assertSame([$lesson->coverUrl()], array_map(fn ($node) => (string) $node['href'], $xml->xpath('//item/itunes:image')));
 
         $this->get(route('lessons.show', $lesson->slug))
             ->assertSee('<meta property="og:image" content="'.e($lesson->coverUrl()).'">', false);

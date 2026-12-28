@@ -1,35 +1,29 @@
 import { KeyRound, Target } from 'lucide-react';
 import { KeyVerseText } from '@/components/lesson/key-verse';
+import { typeset } from '@/lib/utils';
 import type { Lesson } from '@/types';
 
 /**
- * Versículo-chave e alvo da lição, como na revista.
+ * Versículo-chave e alvo da lição, como na revista. Quem usa põe as divisórias.
+ * Sem o texto do versículo, a linha do contexto já diz qual é ele.
  */
 export function RevistaHeader({
     lesson,
-    size = 'default',
 }: {
-    lesson: Pick<Lesson, 'key_verse' | 'key_verse_passage' | 'goal'>;
-    size?: 'default' | 'large';
+    lesson: Pick<
+        Lesson,
+        'key_verse' | 'key_verse_passage' | 'context_line' | 'goal'
+    >;
 }) {
-    if (!lesson.key_verse && !lesson.goal) {
-        return null;
-    }
-
-    const text = size === 'large' ? 'text-xl md:text-2xl' : 'text-lg';
-
     return (
-        <div className="grid gap-3">
-            {lesson.key_verse && (
-                <div className="flex gap-3 rounded-2xl border bg-card p-4">
-                    <KeyRound className="mt-1 size-5 shrink-0 text-primary" />
+        <>
+            {lesson.key_verse &&
+                (lesson.key_verse_passage || !lesson.context_line) && (
                     <div>
-                        <p className="text-sm font-medium text-muted-foreground">
-                            Versículo-chave
+                        <p className="flex items-center gap-2 text-sm font-medium text-primary">
+                            <KeyRound className="size-4" /> Versículo-chave
                         </p>
-                        <p
-                            className={`font-serif leading-relaxed text-pretty italic ${text}`}
-                        >
+                        <p className="mt-2 font-serif text-2xl leading-snug text-pretty italic lg:text-xl lg:leading-relaxed">
                             <KeyVerseText
                                 reference={lesson.key_verse}
                                 passage={lesson.key_verse_passage}
@@ -37,21 +31,17 @@ export function RevistaHeader({
                             />
                         </p>
                     </div>
-                </div>
-            )}
+                )}
             {lesson.goal && (
-                <div className="flex gap-3 rounded-2xl border bg-card p-4">
-                    <Target className="mt-1 size-5 shrink-0 text-primary" />
-                    <div>
-                        <p className="text-sm font-medium text-muted-foreground">
-                            Alvo da lição
-                        </p>
-                        <p className="leading-relaxed text-pretty">
-                            {lesson.goal}
-                        </p>
-                    </div>
+                <div>
+                    <p className="flex items-center gap-2 text-sm font-medium text-primary">
+                        <Target className="size-4" /> Alvo da lição
+                    </p>
+                    <p className="mt-2 leading-relaxed text-pretty">
+                        {typeset(lesson.goal)}
+                    </p>
                 </div>
             )}
-        </div>
+        </>
     );
 }

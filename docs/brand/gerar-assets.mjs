@@ -1,14 +1,14 @@
 import { chromium } from 'playwright';
-import { readFileSync } from 'fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'fs';
 const root = '/home/scabello/projetos/ebd';
 const read = (p) => readFileSync(`${root}/${p}`, 'utf8');
 const lora = `${root}/node_modules/@fontsource-variable/lora/files/lora-latin-wght-normal.woff2`;
-const inter = `${root}/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2`;
+const geist = `${root}/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2`;
 const b = await chromium.launch();
 async function shot(html, w, h, out, transparent = false) {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.setContent(
-        `<style>@font-face{font-family:Lora;src:url(data:font/woff2;base64,${readFileSync(lora).toString('base64')})}@font-face{font-family:Inter;src:url(data:font/woff2;base64,${readFileSync(inter).toString('base64')})}html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;${transparent ? 'background:transparent' : ''}}svg{display:block}</style>${html}`,
+        `<style>@font-face{font-family:Lora;font-weight:400 700;src:url(data:font/woff2;base64,${readFileSync(lora).toString('base64')})}@font-face{font-family:Geist;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(geist).toString('base64')})}html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;${transparent ? 'background:transparent' : ''}}svg{display:block}</style>${html}`,
         { waitUntil: 'load' },
     );
     await p.evaluate(() => document.fonts.ready);
@@ -18,7 +18,7 @@ async function shot(html, w, h, out, transparent = false) {
 const sized = (svg, w, h) =>
     svg.replace('<svg ', `<svg width="${w}" height="${h}" `);
 const appIconSquare = read('public/icons/didache-icon.svg').replace(
-    'rx="230"',
+    'rx="23"',
     'rx="0"',
 );
 await shot(
@@ -68,25 +68,61 @@ await shot(
     'public/icons/didache-badge-96.png',
     true,
 );
-// Open Graph 1200x630: papel, símbolo, nome em Lora e assinatura.
+// Open Graph 1200x630: papel, ícone, nome (acento na cor da cauda) e assinatura.
 await shot(
-    `<div style="width:1200px;height:630px;background:#F3EEE5;display:flex;align-items:center;justify-content:center;gap:56px;font-family:Lora">
-  ${sized(read('public/brand/simbolo.svg'), 300, 237)}
-  <div><div style="font-size:132px;color:#1F2B23;line-height:1;letter-spacing:-1px">Didaché</div>
-  <div style="font-family:Inter;font-size:26px;letter-spacing:7px;color:#8F6C48;margin-top:22px;text-transform:uppercase">Ensino bíblico em comunidade</div></div></div>`,
+    `<style>.nome{position:relative;font:600 138px/1 Lora;letter-spacing:-3px;color:#b9623c}.nome span{position:absolute;left:0;top:0;color:#1F2B23}</style>
+  <div style="width:1200px;height:630px;background:#fbf9f5;display:flex;align-items:center;justify-content:center;gap:56px">
+  ${sized(read('public/icons/didache-icon.svg'), 280, 280)}
+  <div><div class="nome">Didaché<span>Didache</span></div>
+  <div style="font:500 25px Geist;letter-spacing:5px;color:#6b645a;margin-top:26px;text-transform:uppercase">Ensino bíblico em comunidade</div></div></div>`,
     1200,
     630,
     'public/brand/og-didache.png',
 );
-// Cabeçalho dos e-mails (2x de 44×35); o Gmail não mostra SVG.
+// Cabeçalho dos e-mails (2x de 40×40); o Gmail não mostra SVG.
 await shot(
-    sized(read('public/brand/simbolo.svg'), 88, 70),
-    88,
-    70,
+    sized(read('public/icons/didache-icon.svg'), 80, 80),
+    80,
+    80,
     'public/brand/email-simbolo.png',
     true,
 );
 await b.close();
+
+// favicon.ico: os PNGs de 16 e 32 num contêiner ICO.
+const pngs = [16, 32].map((size) => ({
+    size,
+    data: readFileSync(`${root}/public/brand/favicon-${size}.png`),
+}));
+let offset = 6 + 16 * pngs.length;
+const header = Buffer.alloc(offset);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(pngs.length, 4);
+pngs.forEach(({ size, data }, i) => {
+    const at = 6 + 16 * i;
+    header.writeUInt8(size, at);
+    header.writeUInt8(size, at + 1);
+    header.writeUInt16LE(1, at + 4);
+    header.writeUInt16LE(32, at + 6);
+    header.writeUInt32LE(data.length, at + 8);
+    header.writeUInt32LE(offset, at + 12);
+    offset += data.length;
+});
+writeFileSync(
+    `${root}/public/favicon.ico`,
+    Buffer.concat([header, ...pngs.map(({ data }) => data)]),
+);
+
+// Os nomes antigos ficam como cópias dos novos, para aparelhos que ainda
+// pedirem o endereço antigo.
+for (const [from, to] of [
+    ['icons/didache-icon.svg', 'icons/icon.svg'],
+    ['icons/didache-192.png', 'icons/icon-192.png'],
+    ['icons/didache-512.png', 'icons/icon-512.png'],
+    ['icons/didache-maskable-512.png', 'icons/maskable-512.png'],
+    ['icons/didache-badge-96.png', 'icons/badge-96.png'],
+    ['apple-touch-icon-didache.png', 'apple-touch-icon.png'],
+]) {
+    copyFileSync(`${root}/public/${from}`, `${root}/public/${to}`);
+}
 console.log('ok');
-// Os nomes antigos (icon-192.png, apple-touch-icon.png...) ficam como cópias
-// dos novos, para aparelhos que ainda pedirem o endereço antigo.

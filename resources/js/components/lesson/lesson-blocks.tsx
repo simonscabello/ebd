@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { BlockIcon } from '@/components/lesson/block-icon';
 import { RichText } from '@/components/lesson/rich-text';
-import { cn } from '@/lib/utils';
+import { cn, typeset } from '@/lib/utils';
 import type { LessonBlock } from '@/types';
 
 /**
@@ -40,7 +40,7 @@ export function BlockCards({
                             : null}
                     </p>
                     <h3 className="mt-1 font-serif text-xl font-semibold tracking-tight text-balance">
-                        {block.display_title}
+                        {typeset(block.display_title)}
                     </h3>
                     {block.body_html && (
                         <RichText
@@ -72,11 +72,9 @@ export function BlockAccordion({
             {blocks.map((block) => (
                 <details key={block.id} open={defaultOpen} className="group">
                     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 font-medium [&::-webkit-details-marker]:hidden">
-                        <BlockIcon
-                            kind={block.kind}
-                            className="size-5 shrink-0 text-primary"
-                        />
-                        <span className="flex-1">{block.display_title}</span>
+                        <span className="flex-1">
+                            {typeset(block.display_title)}
+                        </span>
                         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                     </summary>
                     {block.body_html && (

@@ -41,6 +41,8 @@ export function LessonHero({
         total: number;
         number: number;
         of: number;
+        /** "Semana" nas férias. */
+        unit?: 'Lição' | 'Semana';
     } | null;
     when: string | null;
     continues?: boolean;
@@ -52,7 +54,7 @@ export function LessonHero({
     return (
         <section
             aria-label="Lição atual"
-            className="relative overflow-hidden rounded-3xl border border-primary/25 bg-accent p-5 sm:p-7"
+            className="relative overflow-hidden rounded-3xl bg-accent p-5 sm:p-7"
         >
             {cover && (
                 <img
@@ -88,12 +90,12 @@ export function LessonHero({
                             <span className="shrink-0 text-accent-foreground">
                                 {series.number === 0
                                     ? 'Introdução'
-                                    : `Lição ${series.number} de ${series.of}`}
+                                    : `${series.unit ?? 'Lição'} ${series.number} de ${series.of}`}
                             </span>
                         </div>
                         <div
                             role="img"
-                            aria-label={`${series.index}ª de ${series.total} lições da série`}
+                            aria-label={`${series.index}ª de ${series.total} ${series.unit === 'Semana' ? 'semanas' : 'lições da série'}`}
                             className="mt-2.5 flex gap-1"
                         >
                             {Array.from({ length: series.total }, (_, i) => (

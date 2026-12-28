@@ -153,7 +153,7 @@ export function SubpageHeader({
             >
                 <ChevronLeft className="size-4" /> Perfil
             </Link>
-            <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight">
+            <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight">
                 {title}
             </h1>
             {description && (
