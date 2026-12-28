@@ -34,6 +34,7 @@ import {
 } from '@/components/lesson/study-helper';
 import type { StudyHelperInfo } from '@/components/lesson/study-helper';
 import { Page, Section } from '@/components/page';
+import { ReadNext, ReadNextCard } from '@/components/read-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useReadingCheckin } from '@/hooks/use-reading-checkin';
@@ -42,6 +43,7 @@ import { home, library, login, studies } from '@/routes';
 import { edit } from '@/routes/admin/lessons';
 import { show } from '@/routes/lessons';
 import type { Lesson, LessonAudioFile } from '@/types';
+import type { StudyVolume } from '@/types/site';
 
 type Study = {
     checked_weekdays: number[];
@@ -54,6 +56,8 @@ type Props = {
     canManage: boolean;
     /** Estudo aberto do autor (biblioteca oficial): sem classe, sem encontro. */
     isOpenStudy: boolean;
+    /** O estudo aberto seguinte; null no último e nas lições de classe. */
+    nextStudy: StudyVolume['lessons'][number] | null;
     shareText: string;
     /** Estudo da própria pessoa; só para membros da classe. */
     study: Study | null;
@@ -83,6 +87,7 @@ export default function LessonShow({
     lesson,
     canManage,
     isOpenStudy,
+    nextStudy,
     shareText,
     study,
     audio,
@@ -641,6 +646,30 @@ export default function LessonShow({
                         <p className="mt-12 border-t pt-6 text-sm text-muted-foreground">
                             Preparado por {lesson.authors.join(', ')}.
                         </p>
+                    )}
+
+                    {isOpenStudy && (
+                        <ReadNext
+                            title={
+                                nextStudy ? 'Próxima lição' : 'Continue lendo'
+                            }
+                        >
+                            {nextStudy ? (
+                                <ReadNextCard
+                                    href={show.url(nextStudy.slug)}
+                                    title={nextStudy.title}
+                                    detail={nextStudy.bible_reference}
+                                    cover={nextStudy.cover_url}
+                                />
+                            ) : (
+                                <ReadNextCard
+                                    href={studies.url()}
+                                    title="Ver todos os estudos"
+                                    detail={null}
+                                    cover={null}
+                                />
+                            )}
+                        </ReadNext>
                     )}
                 </div>
             </Page>

@@ -43,7 +43,7 @@ export function LessonBand({
                     className={cn(
                         'pointer-events-none relative -mx-5 -mb-5 w-[calc(100%+2.5rem)] max-w-none object-bottom sm:absolute sm:right-0 sm:bottom-0 sm:m-0 sm:h-full sm:[mask-image:linear-gradient(to_right,transparent,black_40%)]',
                         cutout
-                            ? 'mt-4 max-h-56 object-contain sm:max-h-none sm:w-auto sm:max-w-[50%] lg:max-w-[55%] dark:brightness-[.85]'
+                            ? 'mt-4 max-h-56 object-contain sm:max-h-none sm:w-auto sm:max-w-[50%] lg:max-w-[46%] dark:brightness-[.85]'
                             : '-mt-4 aspect-[10/7] [mask-image:linear-gradient(to_bottom,transparent,black_22%)] object-cover mix-blend-multiply sm:aspect-auto sm:w-[55%] dark:hidden',
                     )}
                 />

@@ -44,7 +44,7 @@ class SiteController extends Controller
      * Os estudos do autor por série: as lições publicadas e públicas da
      * biblioteca oficial (o que o visitante enxerga, ver Church::idsVisibleTo).
      *
-     * @return list<array{slug: string, title: string, description: string|null, lessons: list<array{slug: string, number: int|null, title: string, bible_reference: string|null, summary: string|null, cover_url: string|null}>}>
+     * @return list<array{slug: string, title: string, description: string|null, cover_cutout_url: string|null, lessons: list<array{slug: string, number: int|null, title: string, bible_reference: string|null, summary: string|null, cover_url: string|null}>}>
      */
     private static function volumes(): array
     {
@@ -57,6 +57,8 @@ class SiteController extends Controller
                 'slug' => $series->slug,
                 'title' => $series->title,
                 'description' => $series->description,
+                // A cena do cartão no Início: a da primeira lição que tiver recorte.
+                'cover_cutout_url' => $series->lessons->map(fn (Lesson $lesson) => $lesson->coverCutoutUrl())->filter()->first(),
                 'lessons' => array_values($series->lessons->map(fn (Lesson $lesson) => [
                     'slug' => $lesson->slug,
                     'number' => $lesson->number,
@@ -66,6 +68,20 @@ class SiteController extends Controller
                     'cover_url' => $lesson->coverUrl(thumbnail: true),
                 ])->all()),
             ])->all());
+    }
+
+    /**
+     * O estudo seguinte, na ordem da página Estudos (depois do último de um
+     * volume vem o primeiro do próximo).
+     *
+     * @return array{slug: string, number: int|null, title: string, bible_reference: string|null, summary: string|null, cover_url: string|null}|null
+     */
+    public static function studyAfter(Lesson $lesson): ?array
+    {
+        $lessons = array_merge(...array_column(self::volumes(), 'lessons'));
+        $index = array_search($lesson->slug, array_column($lessons, 'slug'), true);
+
+        return $index === false ? null : ($lessons[$index + 1] ?? null);
     }
 
     /** Páginas públicas para os buscadores. */

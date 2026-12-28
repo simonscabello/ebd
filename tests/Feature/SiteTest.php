@@ -92,6 +92,29 @@ class SiteTest extends TestCase
             ->assertDontSee(route('lessons.show', $church->slug));
     }
 
+    public function test_open_study_points_to_the_next_one_across_volumes(): void
+    {
+        $official = OfficialLibrary::classroom();
+        $second = Series::factory()->for($official)->create(['title' => 'Volume 2']);
+        $first = Series::factory()->for($official)->create(['title' => 'Volume 1']);
+        $last = Lesson::factory()->forSeries($second)->published()->create(['number' => 1]);
+        $b = Lesson::factory()->forSeries($first)->published()->create(['number' => 3]);
+        $a = Lesson::factory()->forSeries($first)->published()->create(['number' => 1]);
+        Lesson::factory()->forSeries($first)->create(['number' => 2, 'title' => 'Rascunho']);
+        $church = Lesson::factory()->forSeries(Series::factory()->for(Classroom::factory()->create())->create())->published()->create();
+        $last->forceFill(['cover_path' => 'capa.png', 'cover_cutout' => true])->save();
+
+        foreach ([[$a, $b->slug], [$b, $last->slug], [$last, null], [$church, null]] as [$lesson, $next]) {
+            $this->get('/licoes/'.$lesson->slug)->assertInertia(fn (Assert $page) => $next === null
+                ? $page->where('nextStudy', null)
+                : $page->where('nextStudy.slug', $next));
+        }
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('volumes.0.cover_cutout_url', null)
+            ->where('volumes.1.cover_cutout_url', $last->coverCutoutUrl()));
+    }
+
     public function test_logged_in_user_still_gets_the_app(): void
     {
         $classroom = Classroom::factory()->create();

@@ -92,6 +92,21 @@ class ReflectionTest extends TestCase
         $this->assertEquals($publishedAt, $draft->published_at);
     }
 
+    public function test_a_reflection_suggests_the_two_newest_others(): void
+    {
+        foreach (['a' => 4, 'b' => 3, 'c' => 2, 'd' => 1] as $slug => $days) {
+            Reflection::factory()->create(['slug' => $slug, 'published_at' => now()->subDays($days)]);
+        }
+        Reflection::factory()->create(['slug' => 'rascunho', 'published_at' => null]);
+
+        foreach (['d' => ['c', 'b'], 'a' => ['d', 'c']] as $slug => $others) {
+            $this->get("/reflexoes/$slug")->assertInertia(fn (Assert $page) => $page
+                ->has('others', 2)
+                ->where('others.0.slug', $others[0])
+                ->where('others.1.slug', $others[1]));
+        }
+    }
+
     public function test_a_browser_likes_once_and_can_undo(): void
     {
         $reflection = Reflection::factory()->create();

@@ -2,9 +2,10 @@
     Tela de abertura: cobre a página enquanto o JavaScript do app carrega e
     some quando o React termina de montar (resources/js/lib/splash.ts).
 
-    Na primeira abertura da sessão ("full") mostra o versículo e segura o
-    tempo de uma leitura rápida; tocar dispensa. Nas recargas seguintes
-    ("quick") o conteúdo só aparece se o carregamento demorar.
+    No app instalado, a primeira abertura do dia ("full") mostra o versículo e
+    segura o tempo de uma leitura rápida; tocar dispensa. Nas seguintes, e
+    sempre no navegador (quem chega por um link quer o texto), vale o "quick":
+    o conteúdo só aparece se o carregamento demorar.
 --}}
 @php($splash = \App\Support\SplashVerse::pick(auth()->user()))
 
@@ -201,7 +202,7 @@
 
 <div id="splash" class="splash" role="status">
     <div class="splash__main">
-        <img class="splash__icon" src="/icons/didache-icon.svg" width="76" height="76" alt="">
+        <img class="splash__icon" src="/icons/didache-icon.svg?v=peixe" width="76" height="76" alt="">
         <blockquote class="splash__verse">
             <p>{{ $splash['text'] }}</p>
             @if ($splash['reference'])
@@ -223,19 +224,23 @@
 <script>
     (function () {
         var splash = document.getElementById('splash');
+        var installed = navigator.standalone === true
+            || window.matchMedia('(display-mode: standalone)').matches;
         var seen = false;
 
         // Versículo inteiro só na primeira abertura do dia: no app instalado
         // cada abertura é uma sessão nova, e a espera se repetiria sempre.
-        try {
-            var today = new Date().toDateString();
-            seen = localStorage.getItem('ebd.splash') === today;
-            localStorage.setItem('ebd.splash', today);
-        } catch (e) {
-            // Sem localStorage (modo privado antigo): trata como primeira abertura.
+        if (installed) {
+            try {
+                var today = new Date().toDateString();
+                seen = localStorage.getItem('ebd.splash') === today;
+                localStorage.setItem('ebd.splash', today);
+            } catch (e) {
+                // Sem localStorage (modo privado antigo): trata como primeira abertura.
+            }
         }
 
-        splash.dataset.mode = seen ? 'quick' : 'full';
+        splash.dataset.mode = installed && !seen ? 'full' : 'quick';
         splash.dataset.shownAt = String(performance.now());
 
         // Tocou antes de o app montar: não segura depois.
