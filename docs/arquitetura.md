@@ -151,7 +151,7 @@ Ficam na gestão: **Fazer chamada** abre o encontro de hoje direto nos nomes (a 
 
 ## Gestão da classe
 
-A gestão é organizada em torno da classe (`/admin/classes/{classe}`): um cartão com a classe, a série atual, "Fazer chamada" e o menu (chamadas anteriores, relatório, dúvidas), e as abas **Visão geral · Lições · Alunos · Ajustes**. O Painel (`/admin`) mostra cada classe com a lição atual e os domingos pendentes; professores veem só as próprias classes. Quem dá aula na classe é definido pela administração, em Ajustes (seção Professores). A barra lateral tem a igreja, as classes, a biblioteca oficial e os dados da igreja.
+A gestão é organizada em torno da classe (`/admin/classes/{classe}`): um cartão com a classe, a série atual, "Fazer chamada" e o menu (chamadas anteriores, relatório, dúvidas), e as abas **Visão geral · Lições · Alunos · Ajustes**. O Painel (`/admin`) mostra cada classe com a lição atual e os domingos pendentes; professores veem só as próprias classes. Quem dá aula na classe é definido pela administração, em Ajustes (seção Professores). A barra lateral tem a igreja, as classes, a biblioteca oficial e os dados da igreja. Para o dono do site, `/admin` leva direto aos Estudos (`/dono/biblioteca`) e o menu não mostra as classes; os endereços delas continuam valendo.
 
 - **Visão geral** (`ClassroomOverviewQuery`, também usado pela ferramenta `get_classroom_overview` do MCP): a lição atual em destaque (desde quando, quantos já leram, apresentar, mensagem do grupo, concluir e passar), as próximas da série sem datas, chamadas pendentes, quem precisa de atenção (com WhatsApp), aniversariantes e a última chamada.
 - **Lições** (`/licoes`): as séries em cartões recolhíveis, a atual aberta e as concluídas no fim; lições estudadas recolhidas; tornar série atual, concluir/reabrir, "Estudar esta agora".
@@ -184,9 +184,9 @@ Só os alunos atuais entram nos números. Quem sai da classe continua na chamada
     - gerar outro link revoga o anterior; "Bloquear acesso" revoga, troca o `remember_token` e apaga as sessões (`SESSION_DRIVER=database`), e só vale para alunos que não são professores nem admin; remover o aluno da classe revoga o link dela;
     - links **nunca** autenticam professores ou administradores; promover a professor revoga os links;
     - rate limit por IP (10/min e 50/dia) e mensagem de erro genérica.
-- **Completar cadastro** (`/completar-cadastro`, middleware `EnsureProfileIsComplete`): aluno (que não é professor nem admin) sem senha, e-mail, WhatsApp, nascimento ou gênero é levado a esta tela antes de usar o app; depois volta para a página que pediu. Ficam liberados só sair, o próprio link e as inscrições de push. Ao criar a senha o link é revogado e o login é refeito com "lembrar de mim" (o cookie guarda um resumo da senha). `EBD_ONBOARDING_REQUIRED=false` desliga a exigência em emergência.
+- **Completar cadastro** (`/completar-cadastro`, middleware `EnsureProfileIsComplete`): aluno de classe ativa (que não é professor nem admin) sem senha, e-mail, WhatsApp, nascimento ou gênero é levado a esta tela antes de usar o app; depois volta para a página que pediu. Ficam liberados só sair, o próprio link e as inscrições de push. Ao criar a senha o link é revogado e o login é refeito com "lembrar de mim" (o cookie guarda um resumo da senha). `EBD_ONBOARDING_REQUIRED=false` desliga a exigência em emergência.
 - **Recuperar a senha:** em produção "Esqueci minha senha" manda um link por e-mail pelo Resend (`EBD_PASSWORD_RESET_BY_EMAIL=true`, `MAIL_MAILER=resend`); com a flag desligada, a tela orienta a pedir um link novo ao professor. O professor da classe gera link para qualquer aluno, inclusive quem já tem senha; entrar por ele **apaga a senha antiga** e leva a criar outra em "Completar cadastro". Quem gerou fica em `access_links.created_by`, e a pessoa percebe porque precisa criar senha nova.
-- **Perfil** (`/conta`): foto, classes e papel em cada uma, "Meus dados" (nome, e-mail, WhatsApp, nascimento e gênero), senha e aparência numa página só. A tela de senha abre sem pedir confirmação: trocar a senha já exige a senha atual. E-mails são guardados em minúsculas (é assim que o login e o "adicionar por e-mail" procuram).
+- **Perfil** (`/conta`): foto, "Meus dados", senha, avisos no celular (só para o dono e quem tem classe ativa) e aparência. "Meus dados" pede nome e e-mail; WhatsApp, nascimento e gênero só aparecem para aluno ou para quem tem classe ativa. A tela de senha abre sem pedir confirmação: trocar a senha já exige a senha atual. E-mails são guardados em minúsculas (é assim que o login e o "adicionar por e-mail" procuram).
 - Rate limit: login (Fortify, 5/min), link pessoal, estudo do aluno (60/min), arquivos (60/min) e biblioteca (90/min).
 
 ## Agentes de IA (MCP)
@@ -196,7 +196,7 @@ Servidor MCP com o pacote oficial `laravel/mcp` (`app/Mcp`, rota em `routes/ai.p
 - **Age como a pessoa.** O token é de um usuário; cada ferramenta (base `App\Mcp\Tools\EbdTool`) chama as mesmas Policies das telas (`Gate::forUser`) e só enxerga as classes de `manageableClassroomIds()`. Aluno não vê nenhuma ferramenta, e a rota exige `can:access-admin`.
 - **Mesmas regras, mesmas Actions.** As regras de validação saíram dos Form Requests para traits em `app/Concerns` (`LessonValidationRules`, `MeetingValidationRules`, `StudentValidationRules`) e são usadas pelas telas, pelo `lesson:import` e pelo MCP. O trabalho é sempre das Actions (`ImportLessonDraft`, `SaveLessonBlock`, `RecordAttendance`...).
 - **Nomes, não ids.** O agente conversa com a pessoa: classes são achadas por slug ou nome, alunos por nome sem acento. Quando o nome é ambíguo, o erro lista os candidatos com id para o agente perguntar.
-- **Só rascunho.** Nenhuma ferramenta publica nem edita lição publicada (há um teste que procura `ChangeLessonStatus` em `app/Mcp`). Materiais com arquivo continuam só no app. A exceção são as reflexões, o blog do dono: `save_reflection` publica quando ele pede, e a capa vai por um link assinado de 30 minutos (`reflections.cover.upload`), porque base64 dentro da chamada é grande demais para o agente.
+- **Só rascunho.** Nenhuma ferramenta publica lição (há um teste que procura `ChangeLessonStatus` em `app/Mcp`), e numa lição publicada só a capa muda (`save_lesson_cover`). Materiais com arquivo continuam só no app. As reflexões, o blog do dono, são a exceção: `save_reflection` publica quando ele pede, e a capa vai por um link assinado de 30 minutos (`reflections.cover.upload`), porque base64 dentro da chamada é grande demais para o agente.
 - **Chamada sem surpresa.** `record_attendance` exige `mode`: `add` soma aos presentes, `set` troca a lista (a Action sincroniza a lista inteira). A resposta traz presentes e ausentes para a pessoa conferir.
 - **Link de acesso não passa pelo agente.** O link em claro só existe uma vez, na tela de Alunos; gerar outro revogaria o anterior sem ninguém ver o novo. Por isso o MCP cadastra o aluno sem link.
 - **Auditoria.** `audit_logs` guarda quem, por qual aplicativo (cliente OAuth), a ferramenta, os argumentos (textos longos viram tamanho + hash), o antes e o depois, e as tentativas negadas. Serve para conferir e desfazer; o app não lê a tabela.
@@ -206,7 +206,7 @@ Servidor MCP com o pacote oficial `laravel/mcp` (`app/Mcp`, rota em `routes/ai.p
 
 - Starter kit oficial (Inertia + React + TS + Tailwind + primitivos shadcn/Radix). Não há painel administrativo pronto (Filament/Nova): ele imporia visual de "sistema administrativo", e a gestão aqui é pequena e precisa ser boa no celular.
 - Tipografia: Literata (leitura) + Inter (interface), **auto-hospedadas** via `@fontsource` (sem CDN, bom para privacidade e PWA).
-- Duas cascas: o **app de estudo** (`AppLayout`: Início, Biblioteca, Perfil) e a **gestão** (`AdminLayout`, páginas `admin/*`: Painel, Classes, Lições, Séries), cada uma com o próprio topo e menu inferior. Professores e administradores entram na gestão pelo botão "Gestão" do topo e voltam por "Voltar ao app"; a semana de estudo vale para qualquer membro de classe, professor ou aluno (`auth.user.is_member`).
+- Duas cascas: o **app** (`AppLayout`) e a **gestão** (`AdminLayout`, páginas `admin/*` e `owner/*`), cada uma com o próprio topo e menu inferior. No app, visitante e quem não tem classe ativa veem Início, Estudos e Reflexões; quem tem classe ativa vê Início, Biblioteca e, se for membro dela, Minha semana. As páginas públicas (`site/*`) usam `SiteLayout`, que é o `AppLayout` com rodapé. Na gestão, o dono do site vê só Estudos e Reflexões. Professores e administradores entram na gestão pelo botão "Gestão" do topo e voltam por "Voltar ao app"; a semana de estudo vale para qualquer membro de classe, professor ou aluno (`auth.user.is_member`).
 - Mobile-first: navegação inferior no celular, alvos de toque de 44px, `<select>` nativo, seções âncora, compartilhamento pelo menu nativo (Web Share API).
 - Dark mode aproveitando o mecanismo do starter kit.
 - Wayfinder gera funções tipadas para as rotas do Laravel: renomear uma rota quebra o `tsc`, não a produção.
@@ -225,12 +225,11 @@ O service worker faz cache apenas de assets versionados (`/build/*`) e ícones. 
 
 Uma imagem de desenvolvimento (PHP 8.5 CLI + Composer + Node) usada por `app`, `vite` e `worker`. O Node fica na mesma imagem porque o plugin do Wayfinder executa `php artisan` durante o Vite.
 
-A aplicação roda com `php artisan serve` (com `PHP_CLI_SERVER_WORKERS`). É adequado para desenvolvimento e **não** é a recomendação para produção, onde o caminho natural é Nginx + PHP-FPM, FrankenPHP/Octane ou uma plataforma gerenciada (Laravel Cloud, Forge).
+A aplicação roda com `php artisan serve` (com `PHP_CLI_SERVER_WORKERS`). Serve só para desenvolvimento: produção usa FrankenPHP, com o `Dockerfile` da raiz (veja [Deploy no Railway](../README.md#deploy-no-railway)).
 
 ## Débitos e próximos passos conhecidos
 
 - Não há Content-Security-Policy (exige ajuste para o Vite em dev e embeds do YouTube).
-- Sem imagem/Dockerfile de produção nem pipeline de deploy.
 - Upload de áudio grande passa pela aplicação; em produção com S3/R2 o ideal é upload direto com URL pré-assinada.
 - `Content-Range` não é suportado no stream local (áudio longo não permite "pular" no disco local; no S3 funciona).
 - Busca não indexa títulos de materiais.

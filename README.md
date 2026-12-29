@@ -1,16 +1,28 @@
-# EBD — Escola Bíblica Dominical
+# Didaché
 
-O lugar permanente e organizado dos estudos da EBD. O WhatsApp continua sendo o canal de aviso; o conteúdo (lições, PDFs, leituras, vídeos, referências) fica aqui, fácil de achar hoje e daqui a alguns anos.
+Site de estudos bíblicos e reflexões, aberto a qualquer pessoa em **https://usedidache.com.br**. Ler não exige conta.
 
-O fluxo do produto:
+O projeto nasceu como o app das classes da Escola Bíblica Dominical (EBD). Por isso o repositório, o banco e muitos nomes no código ainda usam `ebd`, e um estudo se chama "lição" (`Lesson`).
 
-**Domingos da classe → preparação durante a semana → aula no domingo → resumo da classe → biblioteca**
+## O site
 
-- **Início**: responde "o que eu preciso estudar para o próximo domingo?" (a lição atual da classe e o próximo encontro dela, "2º encontro" quando a lição rende mais de um domingo, aviso de domingo sem EBD, leitura do dia e materiais).
-- **Lição** (`/licoes/{slug}`): no formato da revista (número, versículo-chave, alvo, estudo em I/II/III) e além dela: contexto, teologia, curiosidades, conceitos e anotações pessoais. Lições públicas abrem **sem login**.
-- **Semana de estudo** no Início, para quem é da classe: a lição atual em destaque ("Lição N de M" da série, a data só como previsão), a leitura de hoje (ler e marcar ali mesmo), a curiosidade do dia ("Para hoje") e "Nesta série" (as estudadas, a atual e as próximas). **Minha semana** (`/minha-semana`) é a lista dos dias, para adiantar ou pôr em dia. O aluno entra por um **link pessoal** enviado no WhatsApp, sem senha. Não há modo de acompanhar a aula pelo celular: a ideia é chegar ao domingo já tendo estudado.
-- **Biblioteca** (`/biblioteca`): sem busca, as lições ficam por série (as séries atuais abertas primeiro, as concluídas no fim); a busca é por título, conteúdo, série e texto bíblico, com filtro por classe. **Meu progresso** mostra a sequência, os selos em grade e cada série com a presença e as leituras de cada lição.
-- **Gestão** (`/admin`): área à parte (backoffice), com cabeçalho e menu próprios (a igreja, as classes, a biblioteca oficial e os dados da igreja), aberta pelo botão "Gestão" do topo; "Voltar ao app" leva de volta ao estudo. A gestão gira em torno da **lição atual** de cada classe: ela fica quantos domingos precisar e só muda quando o professor conclui ("Concluir e passar para a próxima" na Visão geral, ou `finish_meeting` pelo MCP); a próxima vem da ordem da série (`number`). Só o próximo encontro existe adiantado, com a lição atual. Cada classe tem um cartão com "Fazer chamada" e as abas Visão geral (a lição atual, as próximas da série, quem precisa de atenção, chamadas pendentes e a última chamada), Lições (as séries em cartões recolhíveis: a atual aberta, as concluídas no fim; tornar série atual, concluir, "Estudar esta agora"), Alunos (lista com situação, últimos domingos e leitura da lição atual; a página de cada aluno com perfil e abas de presença, estudos, anotações e acesso) e Ajustes; Relatório (por série, com a chamada aluno × domingo) e Dúvidas ficam no menu do cartão.
+- **Início** (`/`): os estudos por série e as últimas reflexões.
+- **Estudos** (`/estudos`): as lições publicadas e públicas da **Biblioteca oficial**, por série.
+- **Estudo** (`/licoes/{slug}`): texto base, versículo-chave e o estudo em partes, com as referências bíblicas clicáveis. Pode ter blocos extras (contexto, teologia, curiosidades), materiais e áudio.
+- **Reflexões** (`/reflexoes`): o blog do dono do site. Curtir e comentar não exigem conta, e o comentário só aparece depois de aprovado.
+
+## A gestão
+
+O dono do site cuida de duas coisas, pelo botão "Gestão" do topo: **Estudos** (`/dono/biblioteca`) e **Reflexões** (`/dono/reflexoes`). Também dá para fazer isso por um agente de IA (veja [Agentes de IA](#agentes-de-ia-mcp)).
+
+## As classes
+
+A parte de classes continua no código, mas é secundária. Só aparece para quem é de uma classe ativa ou cuida de uma:
+
+- **Aluno:** o Início mostra a lição atual e a leitura do dia, e o menu troca Estudos e Reflexões por **Minha semana** e **Biblioteca** (busca por título, conteúdo, série e texto bíblico). Ele entra por um link pessoal, sem senha, e completa o cadastro no primeiro acesso.
+- **Professor, coordenador e administrador:** em `/admin` ficam a lição atual, as séries, os alunos, a chamada e o relatório de cada classe.
+
+As regras estão em [Lição atual x domingo](docs/arquitetura.md#lição-atual-x-domingo-encontros), [Semana de estudo](docs/arquitetura.md#semana-de-estudo-do-aluno) e [Gestão da classe](docs/arquitetura.md#gestão-da-classe).
 
 > Decisões de arquitetura, modelagem e trade-offs estão em [`docs/arquitetura.md`](docs/arquitetura.md).
 
