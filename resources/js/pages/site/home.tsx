@@ -43,8 +43,9 @@ export default function SiteHome({ volumes, example, reflections }: Props) {
                             A Bíblia, lida no contexto
                         </h1>
                         <p className="mt-4 text-lg text-pretty text-muted-foreground">
-                            Estudos e reflexões de {brand.author}, para ler no
-                            seu ritmo. De graça e sem cadastro.
+                            Oi, eu sou o {brand.author}. Aqui eu publico os
+                            estudos bíblicos que preparei e as reflexões que vou
+                            escrevendo.
                         </p>
                         <div className="mt-7 flex flex-wrap gap-3">
                             <Button asChild size="lg">

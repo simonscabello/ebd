@@ -28,7 +28,7 @@ class SiteController extends Controller
             'reflections' => ReflectionController::cards(3),
         ])->withViewData(['meta' => [
             'title' => config('brand.name').' · Estudos bíblicos e reflexões',
-            'description' => 'Estudos bíblicos e reflexões de '.config('brand.author').', para ler no seu ritmo. Gratuito e sem cadastro.',
+            'description' => 'Oi, eu sou o '.config('brand.author').'. Aqui eu publico os estudos bíblicos que preparei e as reflexões que vou escrevendo.',
             'url' => route('home'),
         ]]);
     }
@@ -57,7 +57,7 @@ class SiteController extends Controller
             'volumes' => self::volumes(),
         ])->withViewData(['meta' => [
             'title' => 'Estudos · '.config('brand.name'),
-            'description' => 'Estudos bíblicos de '.config('brand.author').' sobre versículos muito citados e pouco lidos no contexto. Gratuito e sem cadastro.',
+            'description' => 'Estudos bíblicos de '.config('brand.author').' sobre versículos muito citados e pouco lidos no contexto.',
             'url' => route('studies'),
         ]]);
     }
