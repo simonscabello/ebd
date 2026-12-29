@@ -264,19 +264,22 @@ Horários no fuso da igreja (`EBD_TIMEZONE`), definidos em `routes/console.php`.
 
 ## Agentes de IA (MCP)
 
-O app tem um servidor [MCP](https://modelcontextprotocol.io) em `/mcp` para que agentes de IA (Claude no navegador, no celular ou no Claude Code) operem o sistema **em nome de um professor ou administrador**, com as mesmas permissões das telas de gestão.
+O app tem um servidor [MCP](https://modelcontextprotocol.io) em `/mcp` para que agentes de IA (Claude no navegador, no celular ou no Claude Code) cuidem do site **em nome da pessoa logada**, com as mesmas permissões das telas de gestão. Só conecta quem acessa a gestão (dono do site, administrador, coordenador ou professor), e as ferramentas de reflexões só aparecem para o dono. O que o agente lê ao conectar está em `$instructions`, em `app/Mcp/Servers/EbdServer.php`: estudos e reflexões primeiro, classes só quando a pessoa pede.
 
-**Conectar no Claude:** _Configurações → Conectores → Adicionar conector personalizado_, com a URL `https://ebd.up.railway.app/mcp`. O Claude abre o login do EBD e a tela "Conectar Claude"; depois de permitir, o conector fica disponível no navegador e no app do celular. No Claude Code: `claude mcp add --transport http ebd https://ebd.up.railway.app/mcp`.
+**Conectar no Claude:** _Configurações → Conectores → Adicionar conector personalizado_, com a URL `https://usedidache.com.br/mcp`. O Claude abre o login da Didaché e a tela "Conectar Claude"; depois de permitir, o conector fica disponível no navegador e no app do celular. No Claude Code: `claude mcp add --transport http ebd https://usedidache.com.br/mcp`.
 
-| Grupo              | Ferramentas                                                                                                                         |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Consultas          | `list_classrooms`, `get_classroom_overview`, `list_lessons`, `get_lesson`, `list_meetings`, `list_students`, `get_student_progress` |
-| Lições             | `save_lesson_draft`, `save_lesson_block`, `save_lesson_reading`, `save_lesson_material`, `remove_lesson_item`                       |
-| Lição atual        | `set_current_lesson`, `advance_lesson`                                                                                              |
-| Domingos e chamada | `save_meeting`, `record_attendance`, `finish_meeting`, `cancel_meeting`                                                             |
-| Alunos             | `add_managed_student`, `update_student`, `move_student`                                                                             |
+| Grupo                 | Ferramentas                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Reflexões (só o dono) | `list_reflections`, `save_reflection`                                                                                               |
+| Consultas             | `list_classrooms`, `get_classroom_overview`, `list_lessons`, `get_lesson`, `list_meetings`, `list_students`, `get_student_progress` |
+| Estudos (lições)      | `save_lesson_draft`, `save_lesson_block`, `save_lesson_reading`, `save_lesson_material`, `save_lesson_cover`, `remove_lesson_item`  |
+| Lição atual           | `set_current_lesson`, `advance_lesson`                                                                                              |
+| Encontros e chamada   | `save_meeting`, `record_attendance`, `finish_meeting`, `cancel_meeting`                                                             |
+| Alunos                | `add_managed_student`, `update_student`, `move_student`                                                                             |
 
-- **Fica de fora de propósito:** publicar lição (avisa a classe inteira), editar lição publicada, apagar lição, série, encontro ou membro, gerar ou revogar link de acesso, criar classe e definir professores. Isso continua só no app.
+- **Onde ficam os estudos do site:** na Biblioteca oficial, que aparece em `list_classrooms` junto com as classes. Uma classe pode ter cópia da mesma série.
+- **Reflexões podem ser publicadas pelo agente**, quando a pessoa pede. A capa vai por um link de envio que vale 30 minutos, devolvido por `save_reflection`.
+- **Fica de fora de propósito:** publicar lição (numa classe, avisa os alunos), editar lição publicada (só a capa muda), apagar reflexão, lição, série, encontro ou membro, gerar ou revogar link de acesso, criar classe e definir professores. Isso continua só no site.
 - **Histórico:** toda alteração feita por um agente fica em `audit_logs` (quem, qual aplicativo, ferramenta, argumentos, antes e depois). Registros com mais de um ano são apagados pelo `model:prune` agendado.
 - **Tokens:** valem 1 dia e são renovados sozinhos pelo aplicativo (refresh de 30 dias). Tokens vencidos são limpos pelo `passport:purge` agendado.
 - **Desenvolvimento:** `php artisan mcp:inspector mcp` abre o MCP Inspector contra o servidor local. Os testes ficam em `tests/Feature/Mcp`.
@@ -297,7 +300,7 @@ Limites de upload: PDF/arquivos 30 MB, áudio 60 MB (`EBD_MAX_UPLOAD_KB`, `EBD_M
 
 ## Deploy no Railway
 
-Produção: **https://ebd.up.railway.app** (healthcheck em `/up`).
+Produção: **https://usedidache.com.br** (healthcheck em `/up`).
 
 Produção roda no [Railway](https://railway.com), no projeto **EBD** (região `us-east4`), com a imagem montada pelo `Dockerfile` da raiz (`railway.json` fixa esse builder para o `app` e o `scheduler`). Até 2026-10-05 o build era o automático do **Railpack**; ele quebrou ao baixar o plugin do PHP pelo mise, e o `Dockerfile` reproduz o que ele fazia. O `compose.yaml` e o `docker/php/Dockerfile` continuam sendo **só para desenvolvimento local**.
 
